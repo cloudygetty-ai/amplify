@@ -774,7 +774,7 @@ body.overlay-mode .panel{background:rgba(14,10,30,.25)!important;backdrop-filter
 <div id="topbar">
   <div class="tb-brand">
     <span class="tb-logo">AMPLIFY</span>
-    <span class="tb-ver">v4.0 // SENTINEL</span>
+    <span class="tb-ver">v7.0 // SENTINEL</span>
   </div>
   <div class="tb-right">
     <div id="srcBadge" class="silence"><span class="badge-dot"></span><span id="srcBadgeText">AWAITING</span></div>
@@ -857,7 +857,7 @@ body.overlay-mode .panel{background:rgba(14,10,30,.25)!important;backdrop-filter
 
 <!-- HEADER -->
 <div class="header">
-  <div class="tagline">SENTINEL AUDIO // MIDNIGHT GALAXY // v4.0</div>
+  <div class="tagline">SENTINEL AUDIO // MIDNIGHT GALAXY // v7.0</div>
   <h1>AMPLIFY</h1>
   <div class="sub">HUMAN VOICE ISOLATION ENGINE</div>
 </div>
@@ -1048,7 +1048,7 @@ body.overlay-mode .panel{background:rgba(14,10,30,.25)!important;backdrop-filter
   </div>
 </div>
 
-<div class="footer">HP → PRESENCE EQ → LP → COMPANDER → GAIN // CLASSIFIER // CC // WEB AUDIO API v4.0</div>
+<div class="footer">HP → EQ → SPECTRAL DENOISE → VAD GATE → VOICE LIFT → LIMITER // CLASSIFIER // CC // AUDIOWORKLET v7.0</div>
 
 <script>
 function AMP_DSP_CORE(){
@@ -1739,9 +1739,9 @@ async function ampSelfTest(){
     const a = await render(0);
     log(`engine: ${a.mode} @ ${sr} Hz`);
     const nIn = rmsWin(a.mix, 2.35, 2.9), nOut = rmsWin(a.y, 2.35, 2.9);
-    const sIn = rmsWin(a.mix, 0.2, 1.8), sOut = rmsWin(a.y, 0.2, 1.8);
+    const sIn = rmsWin(voice, 0.2, 1.8), sOut = rmsWin(a.y, 0.2, 1.8);
     log(`noise between words: ${nIn.toFixed(1)} → ${nOut.toFixed(1)} dBFS (${(nIn - nOut).toFixed(1)} dB cut)`);
-    log(`speech: ${sIn.toFixed(1)} → ${sOut.toFixed(1)} dBFS`);
+    log(`speech (clean ${sIn.toFixed(1)} dBFS) → out ${sOut.toFixed(1)} dBFS`);
     const b = await render(2);
     const hard = rmsWin(b.y, 2.35, 2.9);
     log(`HARD gate between words: ${hard.toFixed(1)} dBFS`);
