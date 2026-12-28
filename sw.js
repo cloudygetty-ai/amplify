@@ -1,5 +1,5 @@
 // AMPLIFY Service Worker — Midnight Galaxy PWA
-const CACHE = 'amplify-v4';
+const CACHE = 'amplify-v5';
 const ASSETS = [
   '/',
   '/index.html',

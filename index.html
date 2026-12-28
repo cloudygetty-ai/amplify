@@ -714,6 +714,34 @@ input[type=range]::-moz-range-thumb{
 .ns-slider-val{font-size:9px;color:var(--indigo);letter-spacing:.1em;min-width:36px;font-family:'Outfit',sans-serif;font-weight:600}
 .ns-instructions{font-size:8px;letter-spacing:.1em;line-height:1.8;color:var(--text-mute);padding:8px 10px;background:rgba(0,0,0,.2);border-radius:6px;border:1px solid rgba(255,255,255,.04);margin-top:8px}
 .ns-instructions b{color:var(--indigo)}
+/* ── VOICE ENGINE v7 ── */
+.eng-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
+.eng-cell{padding:8px 6px;border:1px solid rgba(129,140,248,.14);background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(0,0,0,.25));border-radius:8px;text-align:center}
+.eng-k{font-size:7px;letter-spacing:.22em;color:var(--text-mute);white-space:nowrap}
+.eng-v{margin-top:4px;font-family:'Orbitron',sans-serif;font-weight:700;font-size:13px;color:var(--silver);text-shadow:0 0 10px rgba(168,85,247,.45)}
+.eng-vad{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.eng-vad-bar{flex:1;height:6px;border-radius:3px;background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.05);overflow:hidden}
+.eng-vad-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--violet),var(--pink));box-shadow:0 0 10px rgba(232,121,249,.5);transition:width .08s linear}
+.eng-gate{font-size:8px;letter-spacing:.18em;min-width:92px;text-align:right;color:var(--text-mute);transition:color .15s}
+.eng-gate.open{color:var(--pink);text-shadow:0 0 8px rgba(232,121,249,.6)}
+.gate-modes{display:flex;align-items:center;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.gate-btn{padding:6px 11px;font-size:8px;letter-spacing:.16em;border-radius:16px;cursor:pointer;font-family:'Share Tech Mono',monospace;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.07);color:var(--text-mute);transition:all .2s}
+.gate-btn:hover{color:var(--silver-dim)}
+.gate-btn.active{background:linear-gradient(180deg,rgba(232,121,249,.3),rgba(168,85,247,.15));border-color:rgba(232,121,249,.45);color:var(--silver);box-shadow:0 0 14px rgba(232,121,249,.2)}
+.fan-badge{display:flex;align-items:center;gap:8px;padding:7px 10px;margin-bottom:10px;border-radius:8px;border:1px solid rgba(255,255,255,.05);background:rgba(0,0,0,.22);font-size:8px;letter-spacing:.16em;color:var(--text-mute);transition:all .3s}
+.fan-badge.detected{border-color:rgba(251,191,36,.35);color:var(--amber);background:rgba(251,191,36,.06)}
+.fan-label{white-space:nowrap}
+.fan-score-bar{flex:1;height:4px;border-radius:2px;background:rgba(0,0,0,.4);overflow:hidden}
+.fan-score-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--indigo),var(--amber));transition:width .3s}
+.rec-strip{display:flex;align-items:center;justify-content:center;gap:10px;padding:0 16px 6px;position:relative;z-index:1}
+.rec-btn{padding:8px 16px;font-size:9px;letter-spacing:.18em;border-radius:20px;cursor:pointer;font-family:'Share Tech Mono',monospace;background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(0,0,0,.15));border:1px solid rgba(255,255,255,.1);color:var(--silver-dim);transition:all .2s}
+.rec-btn:disabled{opacity:.35;cursor:not-allowed}
+.rec-btn.recording{border-color:rgba(244,114,182,.55);color:var(--rose);background:linear-gradient(180deg,rgba(244,114,182,.25),rgba(244,114,182,.08));animation:ns-pulse 1.2s ease-in-out infinite}
+.rec-time{font-family:'Orbitron',sans-serif;font-size:11px;color:var(--silver-dim);min-width:46px;text-align:center}
+.rec-dl{font-size:9px;letter-spacing:.16em;color:var(--lavender);text-decoration:none;border-bottom:1px solid rgba(192,132,252,.4)}
+.rec-play{display:block;width:calc(100% - 32px);margin:4px 16px 8px;height:34px}
+.selftest-banner{margin:10px 16px 0;padding:10px 12px;border-radius:8px;font-size:9px;letter-spacing:.1em;line-height:1.7;border:1px solid rgba(129,140,248,.3);background:rgba(129,140,248,.07);color:var(--silver);white-space:pre-wrap;position:relative;z-index:1}
+@media (max-width:420px){.eng-grid{grid-template-columns:repeat(2,1fr)}}
 /* ══════════════════════════════════════════════
    OVERLAY MODE
 ══════════════════════════════════════════════ */
@@ -846,7 +874,7 @@ body.overlay-mode .panel{background:rgba(14,10,30,.25)!important;backdrop-filter
   </div>
 
   <div class="error-banner" id="errBanner" style="display:none"></div>
-  <div class="ultra-badge" id="ultraBadge">⚡ ULTRA — 1dB → 33dB // PRE-GAIN ×45 → EXPANDER → LIMITER</div>
+  <div class="ultra-badge" id="ultraBadge">⚡ ULTRA — VOICE LIFT UP TO +45dB // TARGET -14dBFS → COMP 6:1 → LIMITER -0.5dB</div>
 
   <div class="scope-wrap">
     <div class="scope-label">WAVEFORM</div>
@@ -911,14 +939,30 @@ body.overlay-mode .panel{background:rgba(14,10,30,.25)!important;backdrop-filter
     </button>
   </div>
 
-  <!-- NOISE SUPPRESSION -->
-  <div class="ns-panel">
+  <!-- VOICE ENGINE v7 — spectral denoise + VAD gate + voice lift -->
+  <div class="ns-panel" id="enginePanel">
     <div class="ns-header">
-      FAN / AC / BLOWER ELIMINATION
-      <span class="ns-badge" id="nsBadge">NOISE: IDLE</span>
+      VOICE ENGINE
+      <span class="ns-badge" id="nsBadge">ENGINE: IDLE</span>
     </div>
 
-    <!-- Detected sources -->
+    <div class="eng-grid">
+      <div class="eng-cell"><div class="eng-k">VOICE / NOISE</div><div class="eng-v" id="engSnr">—</div></div>
+      <div class="eng-cell"><div class="eng-k">NOISE CUT</div><div class="eng-v" id="engNr">—</div></div>
+      <div class="eng-cell"><div class="eng-k">VOICE LIFT</div><div class="eng-v" id="engAgc">—</div></div>
+      <div class="eng-cell"><div class="eng-k">DELAY</div><div class="eng-v" id="engLat">—</div></div>
+    </div>
+
+    <div class="eng-vad">
+      <span class="eng-k">SPEECH</span>
+      <div class="eng-vad-bar"><div class="eng-vad-fill" id="engVadFill"></div></div>
+      <span class="eng-gate" id="engGate">GATE —</span>
+    </div>
+
+    <div class="fan-badge" id="fanBadge">
+      <span class="fan-label" id="fanLabel">NO STEADY NOISE</span>
+      <div class="fan-score-bar"><div class="fan-score-fill" id="fanScoreFill"></div></div>
+    </div>
     <div class="ns-targets">
       <div class="ns-target" id="tgtFan"><span class="tgt-dot"></span>FAN</div>
       <div class="ns-target" id="tgtAC"><span class="tgt-dot"></span>A/C</div>
@@ -926,66 +970,42 @@ body.overlay-mode .panel{background:rgba(14,10,30,.25)!important;backdrop-filter
       <div class="ns-target" id="tgtHVAC"><span class="tgt-dot"></span>HVAC</div>
     </div>
 
-    <!-- Controls -->
     <div class="ns-controls">
-      <button class="ns-btn" id="nsBtn" onclick="toggleNoiseSuppression()">◎ SUPPRESS</button>
-      <button class="ns-cal-btn" id="nsCalBtn" onclick="startNoiseCalibration()">⊕ CALIBRATE</button>
-      <button class="ns-reset-btn" onclick="resetNoiseProfile()">↺</button>
+      <button class="ns-btn active" id="nsBtn" onclick="toggleDenoise()">◉ DENOISE ON</button>
+      <button class="ns-cal-btn" id="nsCalBtn" onclick="relearnNoise()">⊕ RE-LEARN ROOM</button>
     </div>
 
-    <!-- Aggressiveness slider -->
+    <div class="gate-modes" id="gateModes">
+      <span class="ns-slider-label">GATE</span>
+      <button class="gate-btn" data-gm="0" onclick="setGateMode(0)">OFF</button>
+      <button class="gate-btn active" data-gm="1" onclick="setGateMode(1)">SOFT</button>
+      <button class="gate-btn" data-gm="2" onclick="setGateMode(2)">HARD · VOICE ONLY</button>
+    </div>
+
     <div class="ns-slider-row">
       <span class="ns-slider-label">STRENGTH</span>
-      <input type="range" id="nsAlpha" min="1.0" max="4.0" step="0.1" value="2.0"
-        oninput="setNoiseAlpha(this.value);updatePct(this)"
-        style="flex:1"/>
-      <span class="ns-slider-val" id="nsAlphaVal">2.0×</span>
+      <input type="range" id="nsStrength" min="0" max="100" step="1" value="70" oninput="setDenoiseStrength(this.value);updatePct(this)" style="flex:1"/>
+      <span class="ns-slider-val" id="nsStrengthVal">70%</span>
     </div>
     <div class="ns-slider-row">
-      <span class="ns-slider-label">FLOOR</span>
-      <input type="range" id="nsFloor" min="0.001" max="0.05" step="0.001" value="0.001"
-        oninput="noiseFloor=parseFloat(this.value);document.getElementById('nsFloorVal').textContent=parseFloat(this.value).toFixed(3);updatePct(this)"
-        style="flex:1"/>
-      <span class="ns-slider-val" id="nsFloorVal">0.001</span>
+      <span class="ns-slider-label">HOLD</span>
+      <input type="range" id="gateHold" min="60" max="800" step="10" value="220" oninput="setGateHold(this.value);updatePct(this)" style="flex:1"/>
+      <span class="ns-slider-val" id="gateHoldVal">220ms</span>
     </div>
 
     <div class="ns-instructions">
-      <b>1.</b> ENGAGE mic &nbsp;→&nbsp; <b>2.</b> Run only fan/AC &nbsp;→&nbsp; <b>3.</b> Hit CALIBRATE (0.7s) &nbsp;→&nbsp; <b>4.</b> Speak — noise eliminated
+      Learns your room on its own and keeps tracking it. <b>RE-LEARN</b> with only the noise running for a fresh print (1 s).
+      <b>SOFT</b> dips the gaps between words, <b>HARD</b> keeps the output silent unless someone is speaking.
     </div>
-  </div>
-
-  <!-- NOISE SUPPRESSION PANEL -->
-  <div class="noise-panel">
-    <div class="noise-header">
-      <span class="noise-title">FAN / AC / BLOWER SUPPRESSION</span>
-      <span class="noise-status off" id="noiseStatus">OFF</span>
-    </div>
-    <div class="fan-badge" id="fanBadge">
-      <span class="fan-icon">🌀</span>
-      <span class="fan-label" id="fanLabel">NO FAN DETECTED</span>
-      <div class="fan-score-bar"><div class="fan-score-fill" id="fanScoreFill"></div></div>
-    </div>
-    <div class="noise-controls">
-      <button class="noise-btn" id="nsBtnToggle" onclick="nsToggle()">◈ ENABLE</button>
-      <button class="noise-btn calibrate-btn" id="nsBtnCal" onclick="nsCalibrate()" style="display:none">⟳ CALIBRATE</button>
-      <button class="noise-btn" id="nsBtnAuto" onclick="nsAutoCalibrate()">⚡ AUTO-CAL</button>
-    </div>
-    <div class="noise-strength">
-      <span class="noise-strength-label">STRENGTH</span>
-      <input type="range" id="nsStrength" min="1" max="4" step="0.1" value="2"
-        style="flex:1" oninput="nsSetStrength(this.value)"/>
-      <span class="noise-strength-val" id="nsStrengthVal">2.0×</span>
-    </div>
-    <div class="suppress-meter"><div class="suppress-fill" id="suppressFill"></div></div>
   </div>
 
   <div class="chain" id="chainDisplay">
-    <div class="chain-node" id="cn0">PRE-EMPH</div><div class="chain-arrow">→</div>
-    <div class="chain-node" id="cn1">HP</div><div class="chain-arrow">→</div>
-    <div class="chain-node" id="cn2">MUD CUT</div><div class="chain-arrow">→</div>
-    <div class="chain-node" id="cn3">PRESENCE ×2</div><div class="chain-arrow">→</div>
-    <div class="chain-node" id="cn4">AIR +3dB</div><div class="chain-arrow">→</div>
-    <div class="chain-node" id="cn5">COMP</div><div class="chain-arrow">→</div>
+    <div class="chain-node" id="cn0">HP · EQ</div><div class="chain-arrow">→</div>
+    <div class="chain-node" id="cn1">DENOISE</div><div class="chain-arrow">→</div>
+    <div class="chain-node" id="cn2">VAD GATE</div><div class="chain-arrow">→</div>
+    <div class="chain-node" id="cn3">VOICE LIFT</div><div class="chain-arrow">→</div>
+    <div class="chain-node" id="cn4">COMP</div><div class="chain-arrow">→</div>
+    <div class="chain-node" id="cn5">LIMIT -1dB</div><div class="chain-arrow">→</div>
     <div class="chain-node" id="cn6">OUT</div>
   </div>
 
@@ -998,6 +1018,12 @@ body.overlay-mode .panel{background:rgba(14,10,30,.25)!important;backdrop-filter
   <div class="engage-wrap">
     <button class="engage-btn off" id="engageBtn" onclick="toggleEngage()">ENGAGE</button>
   </div>
+  <div class="rec-strip">
+    <button class="rec-btn" id="recBtn" onclick="toggleRecord()" disabled>⏺ RECORD</button>
+    <span class="rec-time" id="recTime">00:00</span>
+    <a class="rec-dl" id="recDl" style="display:none">⤓ SAVE CLIP</a>
+  </div>
+  <audio class="rec-play" id="recPlay" controls style="display:none"></audio>
 </div>
 
 <!-- CC PANEL -->
@@ -1025,8 +1051,717 @@ body.overlay-mode .panel{background:rgba(14,10,30,.25)!important;backdrop-filter
 <div class="footer">HP → PRESENCE EQ → LP → COMPANDER → GAIN // CLASSIFIER // CC // WEB AUDIO API v4.0</div>
 
 <script>
+function AMP_DSP_CORE(){
+  'use strict';
+  // ═══════════════════════════════════════════════════════════════
+  // AMPLIFY VOICE ENGINE v7 — shared DSP core
+  // Runs inside the AudioWorklet (live mic), the ScriptProcessor
+  // fallback (old browsers) and the offline video renderer.
+  //
+  // Per hop (STFT 512 / hop 256, sqrt-Hann, 50% overlap):
+  //   1. SPP-MMSE noise tracking   — Gerkmann & Hendriks 2012, no calibration needed
+  //   2. Log-MMSE (LSA) gain        — decision-directed a-priori SNR
+  //   3. SPP-weighted gain floor    — OM-LSA style, kills musical noise
+  //   4. Speech-band VAD            — SPP + SNR + level, hysteresis + hold
+  // Per sample (after overlap-add):
+  //   5. VAD gate (OFF/SOFT/HARD)   — 5 ms attack / 50 ms release
+  //   6. Speech-gated AGC           — lifts quiet voices, never lifts silence
+  //   7. RMS compressor             — evens syllables
+  //   8. Lookahead peak limiter     — 1.5 ms, -1 dBFS ceiling
+  // ═══════════════════════════════════════════════════════════════
 
+  const LN10_20 = Math.LN10 / 20;
+  const dbToLin = d => Math.exp(d * LN10_20);
+  const powDb   = p => 10 * Math.log10(p > 1e-20 ? p : 1e-20);
+  const clamp   = (v, lo, hi) => v < lo ? lo : v > hi ? hi : v;
+  const tauCoef = (sec, rate) => sec > 0 ? Math.exp(-1 / (sec * rate)) : 0;
 
+  // Exponential integral E1(x), x > 0 (Abramowitz & Stegun 5.1.53 / 5.1.56)
+  function expint(x){
+    if(x <= 0) return 40;
+    if(x < 1){
+      return -0.57721566 - Math.log(x) + x*(0.99999193 + x*(-0.24991055 + x*(0.05519968 + x*(-0.00976004 + x*0.00107857))));
+    }
+    if(x > 60) return 0;
+    const n = x*x + 2.334733*x + 0.250621;
+    const d = x*x + 3.330657*x + 1.681534;
+    return Math.exp(-x) / x * (n / d);
+  }
+
+  // ── Radix-2 complex FFT, in place ──
+  class FFT {
+    constructor(n){
+      this.n = n;
+      this.rev = new Uint32Array(n);
+      const bits = Math.round(Math.log2(n));
+      for(let i = 0; i < n; i++){
+        let r = 0;
+        for(let b = 0; b < bits; b++) r |= ((i >> b) & 1) << (bits - 1 - b);
+        this.rev[i] = r;
+      }
+      this.cos = new Float64Array(n / 2);
+      this.sin = new Float64Array(n / 2);
+      for(let i = 0; i < n / 2; i++){
+        this.cos[i] = Math.cos(2 * Math.PI * i / n);
+        this.sin[i] = Math.sin(2 * Math.PI * i / n);
+      }
+    }
+    // sign -1 = forward, +1 = inverse (unscaled)
+    run(re, im, sign){
+      const n = this.n, rev = this.rev;
+      for(let i = 0; i < n; i++){
+        const j = rev[i];
+        if(j > i){
+          let t = re[i]; re[i] = re[j]; re[j] = t;
+          t = im[i]; im[i] = im[j]; im[j] = t;
+        }
+      }
+      for(let size = 2; size <= n; size <<= 1){
+        const half = size >> 1, step = n / size;
+        for(let start = 0; start < n; start += size){
+          for(let k = 0; k < half; k++){
+            const wr = this.cos[k * step], wi = sign * this.sin[k * step];
+            const a = start + k, b = a + half;
+            const xr = re[b] * wr - im[b] * wi;
+            const xi = re[b] * wi + im[b] * wr;
+            re[b] = re[a] - xr; im[b] = im[a] - xi;
+            re[a] += xr;        im[a] += xi;
+          }
+        }
+      }
+    }
+  }
+
+  const DEFAULTS = {
+    denoise: true,        // spectral noise suppression on/off
+    strength: 0.7,        // 0..1 — over-subtraction + gain floor depth
+    gateMode: 1,          // 0 OFF · 1 SOFT (-18 dB) · 2 HARD (silence)
+    gateThresholdDb: -62, // absolute speech-band level floor for the gate
+    holdMs: 220,          // gate hang time after speech stops
+    agc: true,
+    agcTargetDb: -20,     // speech loudness target (dBFS RMS)
+    agcMaxGainDb: 30,     // most lift a quiet voice can get
+    compThresholdDb: -18,
+    compRatio: 3,
+    limiterCeilingDb: -1,
+    outputGainDb: 0,
+    bandLowHz: 250,       // speech band used by the VAD
+    bandHighHz: 3800,
+  };
+
+  class VoiceEngine {
+    constructor(sampleRate, opts){
+      const sr = this.sr = sampleRate;
+      this.N = sr > 64000 ? 1024 : 512;
+      this.H = this.N >> 1;
+      this.bins = this.N / 2 + 1;
+      this.fft = new FFT(this.N);
+      this.win = new Float32Array(this.N);
+      for(let i = 0; i < this.N; i++) this.win[i] = Math.sqrt(0.5 - 0.5 * Math.cos(2 * Math.PI * i / this.N));
+      this.p = Object.assign({}, DEFAULTS);
+      const hopSec = this.H / sr;
+      // Noise-tracker constants from the paper (per 16 ms) as time constants.
+      // DD smoothing tuned on synthetic speech: 0.96 per 5.3 ms hop keeps
+      // syllable onsets intact (less clipping than the textbook 0.98/16 ms).
+      this.aNoise = Math.exp(-hopSec / 0.072);
+      this.aSpp   = Math.exp(-hopSec / 0.152);
+      this.aDD    = Math.pow(0.96, hopSec / 0.00533);
+      this.allocate();
+      this.latency = this.N + this.limLen + 1;   // STFT + limiter lookahead
+      this.setParams(opts || {});
+      this.reset();
+    }
+
+    allocate(){
+      const N = this.N, B = this.bins;
+      this.inBuf  = new Float32Array(N);
+      this.outAcc = new Float32Array(N);
+      this.re = new Float64Array(N);
+      this.im = new Float64Array(N);
+      this.P      = new Float64Array(B);
+      this.noise  = new Float64Array(B);
+      this.sppAvg = new Float64Array(B);
+      this.prevA2 = new Float64Array(B);
+      this.gain   = new Float64Array(B);
+      this.gTmp   = new Float64Array(B);
+      this.calAcc = new Float64Array(B);
+      this.outFifo = new Float32Array(this.H);
+      const L = this.limLen = Math.max(8, Math.round(0.0015 * this.sr));
+      this.limRing = new Float32Array(L + 1);
+      this.limNeed = new Float32Array(L + 1);
+      this.dqIdx = new Int32Array(L + 2);
+      this.dqVal = new Float32Array(L + 2);
+    }
+
+    reset(){
+      this.inBuf.fill(0); this.outAcc.fill(0); this.outFifo.fill(0);
+      this.noise.fill(0); this.sppAvg.fill(0); this.prevA2.fill(0); this.gain.fill(1);
+      this.inPos = 0;        // samples collected toward the next hop
+      this.frames = 0;
+      this.initFrames = Math.max(6, Math.round(0.08 * this.sr / this.H));
+      this.calFrames = 0; this.calTarget = 0;
+      // VAD
+      this.vadScore = 0; this.gateOpen = false; this.openRun = 0; this.holdLeft = 0;
+      this.gateG = 1; this.gateTarget = 1;
+      // AGC
+      this.agcDb = 0; this.agcLin = 1; this.agcLinPrev = 1; this.agcCur = 1; this.agcStep = 0; this.speechLvl = -40;
+      // Compressor / limiter
+      this.compEnv = 1e-6; this.compG = 1;
+      this.limG = 1; this.limMin = 1; this.lastGr = 0; this.limPos = 0; this.limRing.fill(0); this.limNeed.fill(1);
+      this.dqHead = 0; this.dqTail = 0; this.limCount = 0;
+      // Metrics
+      this.m = { lvlDb: -90, noiseDb: -90, snrDb: 0, vad: 0, gate: false,
+                 agcDb: 0, nrDb: 0, fan: 0, calibrating: false, learning: true };
+      this.outPk = 0;
+    }
+
+    setParams(o){
+      Object.assign(this.p, o);
+      const p = this.p, sr = this.sr;
+      this.beta = 1 + 0.5 * clamp(p.strength, 0, 1);                 // mild noise over-estimate
+      this.gMin = dbToLin(-8 - 22 * clamp(p.strength, 0, 1));         // -8 … -30 dB floor
+      this.gateDepth = p.gateMode === 2 ? 0 : p.gateMode === 1 ? dbToLin(-18) : 1;
+      this.holdFrames = Math.round((p.holdMs / 1000) * sr / this.H);
+      this.kLo = Math.max(1, Math.floor(p.bandLowHz * this.N / sr));
+      this.kHi = Math.min(this.bins - 1, Math.ceil(p.bandHighHz * this.N / sr));
+      this.gateAtk = tauCoef(0.005, sr);
+      this.gateRel = tauCoef(0.050, sr);
+      this.compAtkEnv = tauCoef(0.010, sr);
+      this.compGAtk = tauCoef(0.005, sr);
+      this.compGRel = tauCoef(0.080, sr);
+      this.limAtk = tauCoef(this.limLen / 5 / sr, sr);
+      this.limRel = tauCoef(0.060, sr);
+      this.ceiling = dbToLin(p.limiterCeilingDb);
+      this.outGain = dbToLin(p.outputGainDb);
+      if(!p.gateMode) this.gateTarget = 1;
+    }
+
+    // Force-learn the noise floor from the next `seconds` of audio
+    calibrate(seconds){
+      this.calTarget = Math.max(2, Math.round((seconds || 1) * this.sr / this.H));
+      this.calFrames = 0; this.calAcc.fill(0);
+    }
+
+    // Stream any number of samples. input/output may be the same array.
+    process(input, output){
+      const H = this.H, n = input.length;
+      for(let i = 0; i < n; i++){
+        this.inBuf[this.N - H + this.inPos] = input[i];
+        output[i] = this.sampleOut(this.outFifo[this.inPos]);
+        if(++this.inPos === H){
+          this.inPos = 0;
+          this.hop();
+          this.inBuf.copyWithin(0, H);
+        }
+      }
+    }
+
+    // ── one STFT hop ──
+    hop(){
+      const N = this.N, H = this.H, B = this.bins, re = this.re, im = this.im, win = this.win, p = this.p;
+      for(let i = 0; i < N; i++){ re[i] = this.inBuf[i] * win[i]; im[i] = 0; }
+      this.fft.run(re, im, -1);
+
+      const P = this.P, noise = this.noise, gain = this.gain;
+      for(let k = 0; k < B; k++) P[k] = re[k] * re[k] + im[k] * im[k];
+      this.frames++;
+
+      // ── noise floor learning ──
+      const learning = this.frames <= this.initFrames;
+      if(learning){
+        const w = 1 / this.frames;
+        for(let k = 0; k < B; k++) noise[k] += (P[k] - noise[k]) * w;
+      }
+      if(this.calTarget){
+        this.calFrames++;
+        for(let k = 0; k < B; k++) this.calAcc[k] += P[k];
+        if(this.calFrames >= this.calTarget){
+          for(let k = 0; k < B; k++){ noise[k] = this.calAcc[k] / this.calFrames + 1e-12; this.sppAvg[k] = 0; }
+          this.calTarget = 0;
+        }
+      }
+
+      // ── SPP-MMSE noise tracking + speech presence ──
+      const xiH1 = 31.6227766, c1 = 1 + xiH1, c2 = xiH1 / (1 + xiH1);
+      const aN = this.aNoise, aS = this.aSpp;
+      const spp = this.gTmp;           // reuse buffer: speech presence per bin
+      for(let k = 0; k < B; k++){
+        const nk = noise[k] > 1e-14 ? noise[k] : 1e-14;
+        let s = 1 / (1 + c1 * Math.exp(-(P[k] / nk) * c2));
+        this.sppAvg[k] = aS * this.sppAvg[k] + (1 - aS) * s;
+        if(this.sppAvg[k] > 0.99 && s > 0.99) s = 0.99;
+        spp[k] = s;
+        if(!learning && !this.calTarget){
+          const en = (1 - s) * P[k] + s * nk;
+          noise[k] = aN * nk + (1 - aN) * en;
+        }
+      }
+
+      // ── frame statistics (speech band, pre-suppression) ──
+      const scale = 4 / (N * N);       // one-sided power → mean-square (sqrt-Hann, Parseval)
+      let pBand = 0, nBand = 0, sBand = 0, pAll = 0, nAll = 0, nLow = 0;
+      const kLowFan = Math.round(500 * N / this.sr);
+      for(let k = 1; k < B; k++){
+        pAll += P[k]; nAll += noise[k];
+        if(k <= kLowFan) nLow += noise[k];
+        if(k >= this.kLo && k <= this.kHi){ pBand += P[k]; nBand += noise[k]; sBand += spp[k]; }
+      }
+      const bandBins = this.kHi - this.kLo + 1;
+      const lvlDb = powDb(pBand * scale), noiseDb = powDb(nBand * scale);
+      const snrDb = powDb(Math.max(pBand - nBand, 1e-20) / Math.max(nBand, 1e-20));
+      const sppMean = sBand / bandBins;
+
+      // ── spectral gain: log-MMSE with SPP-weighted floor ──
+      let pOut = 0;
+      if(p.denoise && !learning){
+        const beta = this.beta, gMin = this.gMin, aDD = this.aDD, g = this.gTmp2 || (this.gTmp2 = new Float64Array(B));
+        for(let k = 0; k < B; k++){
+          const nk = Math.max(noise[k] * beta, 1e-14);
+          const gamma = P[k] / nk;
+          let xi = aDD * this.prevA2[k] / nk + (1 - aDD) * Math.max(gamma - 1, 0);
+          if(xi < 0.0032) xi = 0.0032;          // -25 dB a-priori floor
+          const v = xi / (1 + xi) * gamma;
+          let G = xi / (1 + xi) * Math.exp(0.5 * expint(v));
+          if(G > 1) G = 1;
+          const s = spp[k];
+          g[k] = Math.pow(G, s) * Math.pow(gMin, 1 - s);
+        }
+        // 3-tap frequency smoothing — suppresses isolated "musical" tones
+        gain[0] = g[0]; gain[B - 1] = g[B - 1];
+        for(let k = 1; k < B - 1; k++) gain[k] = 0.25 * g[k - 1] + 0.5 * g[k] + 0.25 * g[k + 1];
+        for(let k = 0; k < B; k++){ this.prevA2[k] = gain[k] * gain[k] * P[k]; pOut += this.prevA2[k]; }
+      } else {
+        for(let k = 0; k < B; k++){ gain[k] = 1; this.prevA2[k] = P[k]; }
+        pOut = pAll + P[0];
+      }
+
+      // ── apply gain, inverse FFT, overlap-add ──
+      re[0] *= gain[0]; im[0] *= gain[0];
+      for(let k = 1; k < B; k++){
+        re[k] *= gain[k]; im[k] *= gain[k];
+        if(k < N / 2){ re[N - k] = re[k]; im[N - k] = -im[k]; }
+      }
+      this.fft.run(re, im, 1);
+      const inv = 1 / N, acc = this.outAcc;
+      for(let i = 0; i < N; i++) acc[i] += re[i] * inv * win[i];
+      for(let i = 0; i < H; i++) this.outFifo[i] = acc[i];
+      acc.copyWithin(0, H); acc.fill(0, N - H);
+
+      // ── VAD: SPP + SNR + level, hysteresis (+3 / -2 dB) + hold ──
+      this.vadScore = 0.6 * this.vadScore + 0.4 * sppMean;
+      const thr = p.gateThresholdDb;
+      const speechy = this.vadScore > 0.5 && snrDb > 3 && lvlDb > thr + 3;
+      const quiet   = this.vadScore < 0.3 || snrDb < 1 || lvlDb < thr - 2;
+      if(learning){ this.gateOpen = true; this.holdLeft = this.holdFrames; }
+      else if(speechy){
+        if(++this.openRun >= 2){ this.gateOpen = true; this.holdLeft = this.holdFrames; }
+      } else {
+        this.openRun = 0;
+        if(quiet || !this.gateOpen){
+          if(this.holdLeft > 0) this.holdLeft--; else this.gateOpen = false;
+        }
+      }
+      this.gateTarget = p.gateMode ? (this.gateOpen ? 1 : this.gateDepth) : 1;
+
+      // ── AGC: adapt only while speech is present ──
+      const outFrameDb = powDb(pOut * scale);
+      this.agcLinPrev = this.agcLin;
+      if(p.agc){
+        const hopSec = H / this.sr;
+        if(this.gateOpen && !learning && snrDb > 4){
+          const a = Math.exp(-hopSec / 0.35);
+          this.speechLvl = a * this.speechLvl + (1 - a) * outFrameDb;
+          const want = clamp(p.agcTargetDb - this.speechLvl, -12, p.agcMaxGainDb);
+          const d = want - this.agcDb;
+          const maxStep = (d > 0 ? 18 : 36) * hopSec;
+          this.agcDb += clamp(d, -maxStep, maxStep);
+        }
+        this.agcDb = clamp(this.agcDb, -12, p.agcMaxGainDb);
+      } else this.agcDb = 0;
+      this.agcLin = dbToLin(this.agcDb);
+      this.agcStep = (this.agcLin - this.agcLinPrev) / H;
+      this.agcCur = this.agcLinPrev;
+
+      // ── metrics ──
+      const m = this.m;
+      m.lvlDb = lvlDb; m.noiseDb = noiseDb; m.snrDb = snrDb; m.vad = this.vadScore;
+      m.gate = this.gateOpen; m.agcDb = this.agcDb; m.learning = learning; m.calibrating = !!this.calTarget;
+      m.nrDb = p.denoise && !learning ? powDb(Math.max(pOut, 1e-20) / Math.max(pAll + P[0], 1e-20)) : 0;
+      const fanLevel = clamp((powDb(nAll * scale) + 72) / 24, 0, 1);
+      const fanShape = clamp((nLow / Math.max(nAll, 1e-20)) * 1.6, 0, 1);
+      m.fan = 0.95 * m.fan + 0.05 * fanLevel * fanShape * (1 - sppMean * 0.5);
+    }
+
+    // ── per-sample chain: gate → AGC → compressor → limiter ──
+    sampleOut(x){
+      // VAD gate
+      const gt = this.gateTarget;
+      this.gateG = gt > this.gateG ? gt + (this.gateG - gt) * this.gateAtk : gt + (this.gateG - gt) * this.gateRel;
+      // AGC (ramped per hop)
+      this.agcCur += this.agcStep;
+      let y = x * this.gateG * this.agcCur;
+
+      // RMS compressor
+      const p = this.p;
+      this.compEnv = this.compAtkEnv * this.compEnv + (1 - this.compAtkEnv) * y * y;
+      const lvl = powDb(this.compEnv);
+      let grDb = 0;
+      if(lvl > p.compThresholdDb) grDb = (lvl - p.compThresholdDb) * (1 - 1 / p.compRatio);
+      const cg = dbToLin(-grDb);
+      this.compG = cg < this.compG ? cg + (this.compG - cg) * this.compGAtk : cg + (this.compG - cg) * this.compGRel;
+      y *= this.compG * this.outGain;
+
+      // Lookahead limiter: delay line + sliding-window minimum of needed gain
+      const L = this.limLen, R = L + 1, pos = this.limPos;
+      const delayed = this.limRing[pos];
+      this.limRing[pos] = y;
+      const ay = y < 0 ? -y : y;
+      const need = ay > this.ceiling ? this.ceiling / ay : 1;
+      const t = this.limCount++;
+      while(this.dqTail > this.dqHead && this.dqVal[(this.dqTail - 1) % (R + 1)] >= need) this.dqTail--;
+      this.dqVal[this.dqTail % (R + 1)] = need; this.dqIdx[this.dqTail % (R + 1)] = t; this.dqTail++;
+      while(this.dqIdx[this.dqHead % (R + 1)] <= t - R) this.dqHead++;
+      const target = this.dqVal[this.dqHead % (R + 1)];
+      this.limG = target < this.limG ? target + (this.limG - target) * this.limAtk : target + (this.limG - target) * this.limRel;
+      this.limPos = (pos + 1) % R;
+      let out = delayed * this.limG;
+      if(out > this.ceiling) out = this.ceiling; else if(out < -this.ceiling) out = -this.ceiling;
+
+      // metrics: keep raw values, convert to dB only in snapshot()
+      this.lastGr = grDb;
+      if(this.limG < this.limMin) this.limMin = this.limG;
+      const ao = out < 0 ? -out : out;
+      if(ao > this.outPk) this.outPk = ao;
+      return out;
+    }
+
+    snapshot(){
+      const m = Object.assign({}, this.m);
+      m.outDb = 20 * Math.log10(Math.max(this.outPk, 1e-6));
+      m.gateGainDb = powDb(this.gateG * this.gateG);
+      m.compDb = -(this.lastGr || 0);
+      m.limDb = powDb(this.limMin * this.limMin);
+      m.latencyMs = this.latency / this.sr * 1000;
+      this.outPk = 0; this.limMin = 1;
+      return m;
+    }
+  }
+
+  return { FFT, VoiceEngine, expint, DEFAULTS };
+}
+
+// ═══════════════════════════════════════════════════════════════
+// ENGINE HOST — runs AMP_DSP_CORE in an AudioWorklet (inline Blob,
+// so this stays one self-contained file VIGIL can embed). Falls back
+// to a ScriptProcessor running the same engine on old browsers.
+// ═══════════════════════════════════════════════════════════════
+const AMP_WORKLET_SRC = () => `${AMP_DSP_CORE.toString()}
+const { VoiceEngine } = AMP_DSP_CORE();
+class AmplifyVoiceProcessor extends AudioWorkletProcessor {
+  constructor(options){
+    super();
+    this.eng = new VoiceEngine(sampleRate, (options && options.processorOptions) || {});
+    this.every = Math.round(sampleRate / 30);
+    this.count = 0;
+    this.alive = true;
+    this.zero = new Float32Array(128);
+    this.port.onmessage = (e) => {
+      const m = e.data || {};
+      if(m.type === 'params') this.eng.setParams(m.params);
+      else if(m.type === 'calibrate') this.eng.calibrate(m.seconds);
+      else if(m.type === 'reset') this.eng.reset();
+      else if(m.type === 'stop') this.alive = false;
+    };
+  }
+  process(inputs, outputs){
+    const out = outputs[0];
+    if(!out || !out[0]) return this.alive;
+    const o = out[0];
+    let x = inputs[0] && inputs[0][0];
+    if(!x || x.length !== o.length){
+      if(this.zero.length !== o.length) this.zero = new Float32Array(o.length);
+      x = this.zero;
+    }
+    this.eng.process(x, o);
+    for(let c = 1; c < out.length; c++) out[c].set(o);
+    if((this.count += o.length) >= this.every){
+      this.count = 0;
+      this.port.postMessage(this.eng.snapshot());
+    }
+    return this.alive;
+  }
+}
+registerProcessor('amplify-voice', AmplifyVoiceProcessor);
+`;
+
+const AmpHost = {
+  node: null, port: null, engine: null, mode: '—', metrics: null,
+
+  async create(ctx, params, onMetrics){
+    const sink = onMetrics || (m => { AmpHost.metrics = m; });
+    if(ctx.audioWorklet && typeof AudioWorkletNode !== 'undefined'){
+      try{
+        if(!ctx.__ampWorklet){
+          const url = URL.createObjectURL(new Blob([AMP_WORKLET_SRC()], { type: 'application/javascript' }));
+          try{ await ctx.audioWorklet.addModule(url); } finally { URL.revokeObjectURL(url); }
+          ctx.__ampWorklet = true;
+        }
+        const node = new AudioWorkletNode(ctx, 'amplify-voice', {
+          numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1],
+          channelCount: 1, channelCountMode: 'explicit', channelInterpretation: 'speakers',
+          processorOptions: params,
+        });
+        node.port.onmessage = e => sink(e.data);
+        return { node, port: node.port, engine: null, mode: 'WORKLET' };
+      }catch(err){
+        console.warn('[amplify] AudioWorklet unavailable, using fallback engine:', err);
+      }
+    }
+    const { VoiceEngine } = AMP_DSP_CORE();
+    const engine = new VoiceEngine(ctx.sampleRate, params);
+    const node = ctx.createScriptProcessor(1024, 1, 1);
+    const every = Math.round(ctx.sampleRate / 30);
+    let count = 0;
+    node.onaudioprocess = e => {
+      const o = e.outputBuffer.getChannelData(0);
+      engine.process(e.inputBuffer.getChannelData(0), o);
+      if((count += o.length) >= every){ count = 0; sink(engine.snapshot()); }
+    };
+    return { node, port: null, engine, mode: 'FALLBACK' };
+  },
+
+  async start(ctx, params){
+    const h = await this.create(ctx, params);
+    Object.assign(this, h);
+    return h.node;
+  },
+
+  send(msg){
+    if(this.port){ this.port.postMessage(msg); return; }
+    const e = this.engine;
+    if(!e) return;
+    if(msg.type === 'params') e.setParams(msg.params);
+    else if(msg.type === 'calibrate') e.calibrate(msg.seconds);
+    else if(msg.type === 'reset') e.reset();
+  },
+
+  destroy(){
+    try{ this.send({ type: 'stop' }); }catch(_){}
+    try{ this.node && this.node.disconnect(); }catch(_){}
+    if(this.node && 'onaudioprocess' in this.node) this.node.onaudioprocess = null;
+    if(this.port) this.port.onmessage = null;
+    this.node = null; this.port = null; this.engine = null; this.metrics = null; this.mode = '—';
+  },
+};
+
+// ═══════════════════════════════════════════════════════════════
+// ENGINE CONTROLS
+// ═══════════════════════════════════════════════════════════════
+const engineState = { denoise: true, strength: 0.7, gateMode: 1, holdMs: 220 };
+const liftDb = v => 20 * Math.log10(Math.max(1, v)) + 12;   // VOICE LIFT slider → max AGC gain
+
+function engineParams(){
+  const p = {
+    denoise: engineState.denoise,
+    strength: engineState.strength,
+    gateMode: engineState.gateMode,
+    holdMs: engineState.holdMs,
+    gateThresholdDb: params.threshold,
+    agc: true,
+    agcTargetDb: -20,
+    agcMaxGainDb: liftDb(params.voiceBoost),
+    compThresholdDb: -18,
+    compRatio: 3,
+    limiterCeilingDb: -1,
+  };
+  if(sourceMode === 'human') p.compRatio = 4;
+  if(sourceMode === 'media') p.compRatio = 2;
+  if(ultraMode) Object.assign(p, { agcTargetDb: -14, agcMaxGainDb: Math.max(p.agcMaxGainDb, 45), compThresholdDb: -22, compRatio: 6, limiterCeilingDb: -0.5 });
+  return p;
+}
+function pushEngineParams(){ AmpHost.send({ type: 'params', params: engineParams() }); }
+
+function toggleDenoise(){
+  engineState.denoise = !engineState.denoise;
+  const b = document.getElementById('nsBtn');
+  b.className = 'ns-btn' + (engineState.denoise ? ' active' : '');
+  b.textContent = engineState.denoise ? '◉ DENOISE ON' : '◎ DENOISE OFF';
+  pushEngineParams(); updateChainDisplay();
+}
+function relearnNoise(){
+  if(!active){ setError('Engage first, then re-learn with only the noise running'); return; }
+  setError(null);
+  AmpHost.send({ type: 'calibrate', seconds: 1 });
+}
+function setGateMode(mode){
+  engineState.gateMode = mode;
+  document.querySelectorAll('#gateModes .gate-btn').forEach(b => b.classList.toggle('active', +b.dataset.gm === mode));
+  pushEngineParams(); updateChainDisplay();
+}
+function setDenoiseStrength(v){
+  engineState.strength = clamp01(v / 100);
+  document.getElementById('nsStrengthVal').textContent = Math.round(v) + '%';
+  pushEngineParams(); updateChainDisplay();
+}
+function setGateHold(v){
+  engineState.holdMs = +v;
+  document.getElementById('gateHoldVal').textContent = Math.round(v) + 'ms';
+  pushEngineParams();
+}
+function clamp01(v){ return Math.max(0, Math.min(1, +v || 0)); }
+
+function updateEngineUI(){
+  const m = AmpHost.metrics;
+  const $ = id => document.getElementById(id);
+  if(!m){ return; }
+  const sysLat = ctx ? ((ctx.baseLatency || 0) + (ctx.outputLatency || 0)) * 1000 : 0;
+  $('engSnr').textContent = m.learning ? 'LEARN' : `${Math.max(0, m.snrDb).toFixed(0)}dB`;
+  $('engNr').textContent  = engineState.denoise && !m.learning ? `${Math.max(0, -m.nrDb).toFixed(0)}dB` : '0dB';
+  $('engAgc').textContent = `${m.agcDb >= 0 ? '+' : ''}${m.agcDb.toFixed(0)}dB`;
+  $('engLat').textContent = `${(m.latencyMs + sysLat).toFixed(0)}ms`;
+  $('engVadFill').style.width = Math.round(clamp01(m.vad) * 100) + '%';
+  const g = $('engGate');
+  if(!engineState.gateMode){ g.textContent = 'GATE OFF'; g.className = 'eng-gate'; }
+  else { g.textContent = m.gate ? '● VOICE · OPEN' : '○ GATE CLOSED'; g.className = 'eng-gate' + (m.gate ? ' open' : ''); }
+  const badge = $('nsBadge');
+  if(m.calibrating || m.learning){ badge.textContent = 'LEARNING ROOM…'; badge.className = 'ns-badge calibrating'; }
+  else if(engineState.denoise){ badge.textContent = `${AmpHost.mode} · ACTIVE`; badge.className = 'ns-badge active'; }
+  else { badge.textContent = `${AmpHost.mode} · BYPASS`; badge.className = 'ns-badge paused'; }
+  const fan = clamp01(m.fan), fb = $('fanBadge');
+  $('fanScoreFill').style.width = Math.round(fan * 100) + '%';
+  fb.className = 'fan-badge' + (fan > 0.45 ? ' detected' : '');
+  $('fanLabel').textContent = fan > 0.7 ? '⚠ STEADY FAN / AC NOISE' : fan > 0.45 ? 'POSSIBLE FAN NOISE' : fan > 0.2 ? 'LOW BACKGROUND NOISE' : 'NO STEADY NOISE';
+}
+
+function resetEngineUI(){
+  const $ = id => document.getElementById(id);
+  ['engSnr','engNr','engAgc','engLat'].forEach(id => { $(id).textContent = '—'; });
+  $('engVadFill').style.width = '0%';
+  $('engGate').textContent = 'GATE —'; $('engGate').className = 'eng-gate';
+  $('nsBadge').textContent = 'ENGINE: IDLE'; $('nsBadge').className = 'ns-badge';
+  $('fanScoreFill').style.width = '0%'; $('fanBadge').className = 'fan-badge'; $('fanLabel').textContent = 'NO STEADY NOISE';
+}
+
+// ═══════════════════════════════════════════════════════════════
+// RECORDER — captures the processed output (what you hear)
+// ═══════════════════════════════════════════════════════════════
+let recDest = null, recorder = null, recChunks = [], recStart = 0, recTimer = null, recUrl = null;
+
+function pickRecMime(){
+  if(typeof MediaRecorder === 'undefined') return null;
+  const c = ['audio/webm;codecs=opus', 'audio/mp4;codecs=mp4a.40.2', 'audio/mp4', 'audio/webm', 'audio/ogg;codecs=opus'];
+  for(const m of c){ try{ if(MediaRecorder.isTypeSupported(m)) return m; }catch(_){} }
+  return '';
+}
+function setRecUI(state){
+  const b = document.getElementById('recBtn');
+  if(!b) return;
+  b.disabled = state === 'disabled';
+  b.className = 'rec-btn' + (state === 'recording' ? ' recording' : '');
+  b.textContent = state === 'recording' ? '⏹ STOP' : '⏺ RECORD';
+}
+function toggleRecord(){
+  if(recorder && recorder.state === 'recording'){ recorder.stop(); return; }
+  if(!active || !recDest){ setError('Engage first, then record'); return; }
+  const mime = pickRecMime();
+  if(mime === null){ setError('Recording is not supported in this browser'); return; }
+  try{
+    recorder = mime ? new MediaRecorder(recDest.stream, { mimeType: mime }) : new MediaRecorder(recDest.stream);
+  }catch(e){ setError('Recorder failed: ' + e.message); return; }
+  recChunks = [];
+  recorder.ondataavailable = e => { if(e.data && e.data.size) recChunks.push(e.data); };
+  recorder.onstop = finishRecording;
+  recorder.start(1000);
+  recStart = Date.now();
+  setRecUI('recording');
+  recTimer = setInterval(() => {
+    const s = Math.floor((Date.now() - recStart) / 1000);
+    document.getElementById('recTime').textContent = `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+  }, 250);
+}
+function finishRecording(){
+  clearInterval(recTimer); recTimer = null;
+  const type = (recorder && recorder.mimeType) || (recChunks[0] && recChunks[0].type) || 'audio/webm';
+  recorder = null;
+  setRecUI(active ? 'idle' : 'disabled');
+  if(!recChunks.length) return;
+  const blob = new Blob(recChunks, { type });
+  if(recUrl) URL.revokeObjectURL(recUrl);
+  recUrl = URL.createObjectURL(blob);
+  const ext = /mp4|aac/.test(type) ? 'm4a' : /ogg/.test(type) ? 'ogg' : 'webm';
+  const d = new Date(), pad = n => String(n).padStart(2, '0');
+  const name = `amplify-${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}.${ext}`;
+  const a = document.getElementById('recDl');
+  a.href = recUrl; a.download = name; a.style.display = 'inline';
+  const pl = document.getElementById('recPlay');
+  pl.src = recUrl; pl.style.display = 'block';
+}
+
+// ═══════════════════════════════════════════════════════════════
+// SELF-TEST — open with ?selftest to render a synthetic noisy voice
+// through the real worklet (OfflineAudioContext) and report numbers.
+// ═══════════════════════════════════════════════════════════════
+async function ampSelfTest(){
+  const out = [];
+  const log = s => { out.push(s); console.log('[amplify selftest]', s); };
+  const sr = 48000, secs = 6, n = sr * secs;
+  let seed = 7; const rnd = () => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
+  const voice = new Float32Array(n), noise = new Float32Array(n);
+  let ph = 0, b0 = 0, b1 = 0, b2 = 0;
+  for(let i = 0; i < n; i++){
+    const t = i / sr, f0 = 140 + 25 * Math.sin(2 * Math.PI * 0.7 * t);
+    ph += 2 * Math.PI * f0 / sr;
+    let s = 0;
+    for(let h = 1; h <= 20; h++) s += Math.sin(h * ph) * Math.exp(-((h * f0 - 900) ** 2) / 8e5) / Math.sqrt(h);
+    voice[i] = s * Math.max(0, Math.sin(2 * Math.PI * 4 * t)) ** 0.6 * ((t % 3) < 2 ? 1 : 0) * 0.08;
+    const w = (rnd() + rnd() + rnd() - 1.5);
+    b0 = 0.99765 * b0 + w * 0.099; b1 = 0.963 * b1 + w * 0.2965; b2 = 0.57 * b2 + w * 1.0527;
+    noise[i] = (b0 + b1 + b2 + w * 0.18 + 0.6 * Math.sin(2 * Math.PI * 120 * t)) * 0.02;
+  }
+  const rmsWin = (a, from, to) => {
+    let e = 0, c = 0;
+    for(let i = 0; i < a.length; i++){ const tt = (i / sr) % 3; if(i > sr * 3 && tt > from && tt < to){ e += a[i] * a[i]; c++; } }
+    return 10 * Math.log10(e / Math.max(c, 1) + 1e-20);
+  };
+  async function render(gateMode){
+    const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+    const oc = new OAC(1, n, sr);
+    const buf = oc.createBuffer(1, n, sr);
+    const mix = buf.getChannelData(0);
+    for(let i = 0; i < n; i++) mix[i] = voice[i] + noise[i];
+    const src = oc.createBufferSource(); src.buffer = buf;
+    const h = await AmpHost.create(oc, { gateMode, agc: false, compRatio: 1, limiterCeilingDb: 0, strength: 0.7 }, () => {});
+    src.connect(h.node); h.node.connect(oc.destination); src.start();
+    const res = await oc.startRendering();
+    return { y: res.getChannelData(0), mode: h.mode, mix };
+  }
+  try{
+    const a = await render(0);
+    log(`engine: ${a.mode} @ ${sr} Hz`);
+    const nIn = rmsWin(a.mix, 2.35, 2.9), nOut = rmsWin(a.y, 2.35, 2.9);
+    const sIn = rmsWin(a.mix, 0.2, 1.8), sOut = rmsWin(a.y, 0.2, 1.8);
+    log(`noise between words: ${nIn.toFixed(1)} → ${nOut.toFixed(1)} dBFS (${(nIn - nOut).toFixed(1)} dB cut)`);
+    log(`speech: ${sIn.toFixed(1)} → ${sOut.toFixed(1)} dBFS`);
+    const b = await render(2);
+    const hard = rmsWin(b.y, 2.35, 2.9);
+    log(`HARD gate between words: ${hard.toFixed(1)} dBFS`);
+    const pass = a.mode === 'WORKLET' && nIn - nOut > 12 && sIn - sOut < 4 && hard < -70;
+    log(pass ? 'RESULT: PASS' : 'RESULT: CHECK');
+    document.title = (pass ? 'SELFTEST PASS · ' : 'SELFTEST CHECK · ') + document.title;
+  }catch(e){
+    log('RESULT: ERROR ' + (e && e.message || e));
+    document.title = 'SELFTEST ERROR · ' + document.title;
+  }
+  const el = document.createElement('div');
+  el.className = 'selftest-banner'; el.id = 'selftestResult'; el.textContent = 'SELF-TEST\n' + out.join('\n');
+  const panel = document.querySelector('.panel');
+  if(panel) panel.insertBefore(el, panel.firstChild); else document.body.appendChild(el);
+  return out;
+}
+if(/[?&]selftest\b/.test(location.search)) window.addEventListener('load', () => { ampSelfTest(); });
+</script>
+
+<script>
 // ═══════════════════════════════════════════════════════════════
 // PRESETS — tuned for human speech formant bands
 // ═══════════════════════════════════════════════════════════════
@@ -1043,7 +1778,7 @@ const PRESETS = {
   "Studio":     { voiceBoost:2,  threshold:-28, lowCut:80,  highCut:8000, presenceGain:2,  presenceFreq:4000 },
 }
 const SLIDERS = [
-  { key:"voiceBoost",   label:"OUTPUT GAIN",    min:1,   max:20,    step:0.5,  fmt:v=>`×${v.toFixed(1)}` },
+  { key:"voiceBoost",   label:"VOICE LIFT",     min:1,   max:20,    step:0.5,  fmt:v=>`+${Math.round(20*Math.log10(Math.max(1,v))+12)}dB` },
   { key:"threshold",    label:"GATE THRESHOLD", min:-90, max:-10,   step:1,    fmt:v=>`${v}dB` },
   { key:"lowCut",       label:"LOW CUT",        min:60,  max:500,   step:10,   fmt:v=>`${v}Hz` },
   { key:"highCut",      label:"HIGH CUT",       min:1000,max:12000, step:100,  fmt:v=>v>=1000?`${(v/1000).toFixed(1)}kHz`:`${v}Hz` },
@@ -1055,20 +1790,11 @@ const SLIDERS = [
 // ═══════════════════════════════════════════════════════════════
 let active=false, overlayMode=false, ultraMode=false;
 let sourceMode='auto'; // 'auto' | 'human' | 'media'
-// ── Fan/AC noise suppression ──
-let noiseNode=null;          // ScriptProcessorNode
-let noiseProfile=null;       // Float32Array — learned noise spectrum
-let noiseCalibrating=false;  // capturing noise floor
-let noiseCalibFrames=[];     // accumulate calibration frames
-let noiseSuppressOn=false;   // active suppression toggle
-let noiseAlpha=2.0;          // over-subtraction factor (1.5–3.0)
-let noiseFloor=0.001;        // spectral floor (prevents musical noise)
 let muteHuman=false, muteMedia=false;
 let muteGain=null; // dedicated gain node driven by classifier
 let ctx=null, stream=null;
-let gain=null, hp=null, lp=null, comp=null, presence=null;
-let upComp=null, limiter=null, preGain=null;
-let inAn=null, outAn=null, timeAn=null, raf=null;
+let hp=null, lp=null, presence=null, voiceNode=null;
+let inAn=null, outAn=null, timeAn=null, mechAn=null, raf=null;
 let nf=-60, params={...PRESETS["Low Voice"]}, preset="Low Voice";
 
 // Classifier state v2
@@ -1149,34 +1875,28 @@ function updatePct(el){
 }
 
 function applyParamsToGraph(){
-  if(comp){
-    comp.threshold.value = params.threshold;
-    comp.knee.value      = 20;
-    comp.ratio.value     = 12;
-    comp.attack.value    = 0.002;
-    comp.release.value   = 0.15;
-  }
-  if(gain)    gain.gain.value = params.voiceBoost;
   if(hp)      hp.frequency.value = params.lowCut;
   if(lp)      lp.frequency.value = params.highCut;
   if(presence){
     presence.gain.value      = params.presenceGain * 0.6;
     presence.frequency.value = 1800;
   }
-  if(limiter) limiter.threshold.value = -1.5;
   const eq = window._eq;
   if(eq){
-    eq.presence2.gain.value      = params.presenceGain * 0.8;
+    eq.presence2.gain.value      = params.presenceGain * (ultraMode ? 1.2 : 0.8);
     eq.presence2.frequency.value = params.presenceFreq;
+    eq.airShelf.gain.value       = ultraMode ? 6 : 3;
   }
+  pushEngineParams();
 }
 function updateChainDisplay(){
-  document.getElementById('cn1').textContent=`HP ${params.lowCut}Hz`;
-  document.getElementById('cn2').textContent=`LP ${params.highCut>=1000?(params.highCut/1000).toFixed(1)+'kHz':params.highCut+'Hz'}`;
-  document.getElementById('cn3').textContent=`PRESENCE +${params.presenceGain}dB`;
-  document.getElementById('cn5').textContent=`GAIN ×${params.voiceBoost.toFixed(1)}`;
+  const set = (id, t) => { const el = document.getElementById(id); if(el) el.textContent = t; };
+  set('cn0', `HP ${params.lowCut}Hz · EQ`);
+  set('cn1', engineState.denoise ? `DENOISE ${Math.round(engineState.strength * 100)}%` : 'DENOISE OFF');
+  set('cn2', ['GATE OFF', 'GATE SOFT', 'GATE HARD'][engineState.gateMode]);
+  set('cn3', ultraMode ? 'ULTRA +45dB' : `LIFT +${Math.round(liftDb(params.voiceBoost))}dB`);
   ['cn0','cn1','cn2','cn3','cn4','cn5','cn6'].forEach(id=>{
-    document.getElementById(id).className='chain-node'+(active?' hot':'');
+    const el = document.getElementById(id); if(el) el.className = 'chain-node' + (active ? ' hot' : '');
   });
 }
 
@@ -1570,7 +2290,7 @@ function tick(){
     const cls = classifySource(inData, timeData, sampleRate);
     updateClassifierUI(cls);
     applyMuteGain(cls.verdict);
-    detectMechanicalNoise(inData, sampleRate);
+    if(mechAn){ const md = new Uint8Array(mechAn.frequencyBinCount); mechAn.getByteFrequencyData(md); detectMechanicalNoise(md, sampleRate); }
   } else if(inAvg <= 0.005){
     document.getElementById('srcBadge').className='silence';
     document.getElementById('srcBadge').textContent='◈ SILENCE';
@@ -1590,27 +2310,7 @@ function tick(){
   drawScope();
   const _ce=document.getElementById('clsFrameCount');
   if(_ce){if(frameCount<480){_ce.textContent='WARMUP '+Math.round((frameCount/480)*100)+'%';_ce.style.color='#fbbf24';}else{_ce.textContent='LIVE';_ce.style.color='#c084fc';}}
-  // Fan score display
-  if(typeof nsFanScore !== 'undefined'){
-    const fb = document.getElementById('fanBadge');
-    const fl = document.getElementById('fanLabel');
-    const fs = document.getElementById('fanScoreFill');
-    const sf = document.getElementById('suppressFill');
-    if(fb&&fl&&fs){
-      const pct = Math.round(nsFanScore*100);
-      fs.style.width = pct+'%';
-      if(nsFanScore > 0.45){
-        fb.className = 'fan-badge detected';
-        fl.textContent = nsFanScore > 0.7 ? '⚠ FAN / AC DETECTED' : 'POSSIBLE FAN NOISE';
-      } else {
-        fb.className = 'fan-badge';
-        fl.textContent = nsFanScore > 0.25 ? 'LOW BACKGROUND NOISE' : 'NO FAN DETECTED';
-      }
-    }
-    if(sf && noiseSuppressOn && typeof nsOutSmooth !== 'undefined'){
-      sf.style.width = Math.round((1-nsOutSmooth)*100)+'%';
-    }
-  }
+  updateEngineUI();
   raf = requestAnimationFrame(tick);
 }
 
@@ -1618,33 +2318,7 @@ function tick(){
 // ENGAGE / DISENGAGE
 // ═══════════════════════════════════════════════════════════════
 function applyUltraChain(){
-  if(!comp || !gain || !limiter) return;
-  if(ultraMode){
-    comp.threshold.value = -80;
-    comp.knee.value      = 10;
-    comp.ratio.value     = 20;
-    comp.attack.value    = 0.002;
-    comp.release.value   = 0.1;
-    gain.gain.value      = 20;
-    limiter.threshold.value = -0.5;
-    // ULTRA: boost presence + air even more for extreme clarity
-    if(window._eq){
-      window._eq.airShelf.gain.value    = 6;  // +6dB air
-      window._eq.presence2.gain.value  = params.presenceGain * 1.2;
-    }
-  } else {
-    comp.threshold.value = params.threshold;
-    comp.knee.value      = 20;
-    comp.ratio.value     = 12;
-    comp.attack.value    = 0.002;
-    comp.release.value   = 0.15;
-    gain.gain.value      = params.voiceBoost;
-    limiter.threshold.value = -1.5;
-    if(window._eq){
-      window._eq.airShelf.gain.value   = 3;
-      window._eq.presence2.gain.value = params.presenceGain * 0.8;
-    }
-  }
+  applyParamsToGraph();
 }
 function toggleUltra(){
   ultraMode = !ultraMode;
@@ -1654,10 +2328,8 @@ function toggleUltra(){
   btn.textContent = ultraMode ? '⚡ ULTRA ON' : '⚡ ULTRA';
   badge.className = 'ultra-badge' + (ultraMode ? ' on' : '');
   // Update chain display
-  document.getElementById('cn5').textContent = ultraMode
-    ? 'ULTRA ×45'
-    : `GAIN ×${params.voiceBoost.toFixed(1)}`;
   applyUltraChain();
+  updateChainDisplay();
 }
 
 
@@ -1674,198 +2346,88 @@ async function toggleEngage(){
 
   try{
     stream = await navigator.mediaDevices.getUserMedia({
-      audio:{ echoCancellation:false, noiseSuppression:false, autoGainControl:false }
+      audio:{ echoCancellation:false, noiseSuppression:false, autoGainControl:false, channelCount:1 }
     });
-    ctx = new (window.AudioContext||window.webkitAudioContext)({ sampleRate:44100 });
+    // Native rate (usually 48 kHz): forcing 44.1 kHz made iOS resample and add delay
+    ctx = new (window.AudioContext||window.webkitAudioContext)({ latencyHint:'interactive' });
+    if(ctx.state === 'suspended') await ctx.resume();
     const source = ctx.createMediaStreamSource(stream);
 
     // ═══════════════════════════════════════════════════════
-    // DSP ENGINE v6 — CLARITY REBUILD
-    // Chain: noiseNode → HP → notch(hum) → lowShelf → midScoop →
-    //        presence1 → presence2 → airShelf → deEss → LP →
-    //        comp → gain → limiter
-    //
-    // CLARITY PRINCIPLES:
-    // 1. Cut mud (200-500Hz boxiness) before boosting highs
-    // 2. Two presence bands: body(1-2.5kHz) + clarity(3-5kHz)
-    // 3. Air shelf (+10kHz) restores "openness" lost in LP filter
-    // 4. De-esser: frequency-specific compressor on 6-9kHz sibilants
-    // 5. Attack 2ms: catches consonant transients (p,t,k,s,f)
-    // 6. Comp knee 20dB: transparent, no pumping
+    // DSP ENGINE v7
+    // source → HP → hum notch → mud cut → mid scoop → presence ×2 →
+    //          air → de-ess → LP → VOICE ENGINE (worklet) → mute → out
+    // VOICE ENGINE = spectral denoise → VAD gate → voice lift (AGC) →
+    //                compressor → lookahead limiter
+    // EQ runs first so the denoiser learns the noise the way you hear it.
     // ═══════════════════════════════════════════════════════
 
-    // Input analysers
+    // Analysers (raw input — classifier + visuals)
     inAn = ctx.createAnalyser();
     inAn.fftSize = 256;
     inAn.smoothingTimeConstant = 0.8;
     timeAn = ctx.createAnalyser();
     timeAn.fftSize = 256;
     timeAn.smoothingTimeConstant = 0;
+    mechAn = ctx.createAnalyser();          // fine resolution for fan / AC harmonics
+    mechAn.fftSize = 4096;
+    mechAn.smoothingTimeConstant = 0.6;
 
-    // ── 1. HIGH-PASS @ lowCut Hz ──
-    // Removes rumble, handling noise, mic proximity effect
-    // Q=0.7: Butterworth — maximally flat, no resonance peak
+    // ── HIGH-PASS @ lowCut — rumble, handling noise, proximity boom ──
     hp = ctx.createBiquadFilter();
-    hp.type = 'highpass';
-    hp.frequency.value = params.lowCut;
-    hp.Q.value = 0.7;
+    hp.type = 'highpass'; hp.frequency.value = params.lowCut; hp.Q.value = 0.7;
 
-    // ── 2. HUM NOTCH (50/60Hz electrical interference) ──
+    // ── HUM NOTCH — 60 Hz mains ──
     const humNotch = ctx.createBiquadFilter();
-    humNotch.type = 'notch';
-    humNotch.frequency.value = 60; // 60Hz US power hum (50Hz EU)
-    humNotch.Q.value = 30;         // very narrow — only kills the tone
+    humNotch.type = 'notch'; humNotch.frequency.value = 60; humNotch.Q.value = 30;
 
-    // ── 3. LOW-MID SHELF CUT (mud reduction) ──
-    // 200-500Hz "boxiness" makes voices sound like talking into a can
-    // Cut -4dB here and everything above sounds clearer without touching it
+    // ── MUD CUT (200–500 Hz boxiness) ──
     const lowShelf = ctx.createBiquadFilter();
-    lowShelf.type = 'lowshelf';
-    lowShelf.frequency.value = 350;
-    lowShelf.gain.value = -4;  // subtle cut — removes mud, keeps warmth
+    lowShelf.type = 'lowshelf'; lowShelf.frequency.value = 350; lowShelf.gain.value = -4;
 
-    // ── 4. MID SCOOP (removes honkiness) ──
-    // 600-900Hz "nasal/honky" resonance — present in most room mics
-    // Cutting here makes voice sound more natural and present
+    // ── MID SCOOP (700 Hz honk) ──
     const midScoop = ctx.createBiquadFilter();
-    midScoop.type = 'peaking';
-    midScoop.frequency.value = 700;
-    midScoop.Q.value = 1.5;
-    midScoop.gain.value = -3;  // gentle dip, removes congestion
+    midScoop.type = 'peaking'; midScoop.frequency.value = 700; midScoop.Q.value = 1.5; midScoop.gain.value = -3;
 
-    // ── 5. PRESENCE BAND 1 — vowel clarity (1-2.5kHz) ──
-    // Boosts vowel fundamentals — makes voice "forward" and intelligible
-    // This is the "punch" of a voice — cuts through background
+    // ── PRESENCE 1 — vowel body (1.8 kHz) ──
     presence = ctx.createBiquadFilter();
-    presence.type = 'peaking';
-    presence.frequency.value = 1800;
-    presence.Q.value = 0.9;
-    presence.gain.value = params.presenceGain * 0.6; // 60% of total presence here
+    presence.type = 'peaking'; presence.frequency.value = 1800; presence.Q.value = 0.9;
+    presence.gain.value = params.presenceGain * 0.6;
 
-    // ── 6. PRESENCE BAND 2 — consonant clarity (3-5kHz) ──
-    // Consonants live here: s, t, k, p, f — these define intelligibility
-    // If voice is muddy/unclear, THIS is the band to boost
+    // ── PRESENCE 2 — consonants (2.5–5 kHz) ──
     const presence2 = ctx.createBiquadFilter();
-    presence2.type = 'peaking';
-    presence2.frequency.value = params.presenceFreq; // 2500-4000Hz
-    presence2.Q.value = 1.0;
-    presence2.gain.value = params.presenceGain * 0.8; // 80% of total here
+    presence2.type = 'peaking'; presence2.frequency.value = params.presenceFreq; presence2.Q.value = 1.0;
+    presence2.gain.value = params.presenceGain * 0.8;
 
-    // ── 7. AIR SHELF (8-12kHz openness) ──
-    // High-frequency "air" makes voice sound open, airy, not boxed-in
-    // Small boost: restores openness that LP filter and room absorb
+    // ── AIR SHELF (8 kHz) ──
     const airShelf = ctx.createBiquadFilter();
-    airShelf.type = 'highshelf';
-    airShelf.frequency.value = 8000;
-    airShelf.gain.value = 3;  // gentle lift — "airy" not "hissy"
+    airShelf.type = 'highshelf'; airShelf.frequency.value = 8000; airShelf.gain.value = 3;
 
-    // ── 8. DE-ESSER (tames harsh sibilants) ──
-    // At high gain, S/SH sounds become painfully sharp (6-9kHz)
-    // De-essing: compress ONLY this band, leave rest untouched
-    // Implemented as a gentle lowshelf on the very top
+    // ── DE-ESS (7.5 kHz) ──
     const deEss = ctx.createBiquadFilter();
-    deEss.type = 'peaking';
-    deEss.frequency.value = 7500;
-    deEss.Q.value = 2.0;
-    deEss.gain.value = -4;  // tame harshness before it hits comp
+    deEss.type = 'peaking'; deEss.frequency.value = 7500; deEss.Q.value = 2.0; deEss.gain.value = -4;
 
-    // ── 9. LOW-PASS @ highCut Hz ──
+    // ── LOW-PASS @ highCut ──
     lp = ctx.createBiquadFilter();
-    lp.type = 'lowpass';
-    lp.frequency.value = params.highCut;
-    lp.Q.value = 0.7;
+    lp.type = 'lowpass'; lp.frequency.value = params.highCut; lp.Q.value = 0.7;
 
-    // ── 10. COMPRESSOR ──
-    // Wide knee (20dB) = completely transparent — listener never hears it working
-    // Attack 2ms: catches consonant transients for crisp intelligibility
-    // Release 150ms: natural — longer than a syllable, shorter than a word
-    comp = ctx.createDynamicsCompressor();
-    comp.threshold.value = params.threshold;
-    comp.knee.value      = 20;    // transparent — no pumping artifacts
-    comp.ratio.value     = 12;    // strong leveling: quiet≈loud
-    comp.attack.value    = 0.002; // 2ms — consonants intact
-    comp.release.value   = 0.15;  // 150ms — natural continuity
+    window._eq = { humNotch, lowShelf, midScoop, presence2, airShelf, deEss };
 
-    // ── 11. OUTPUT GAIN ──
-    gain = ctx.createGain();
-    gain.gain.value = params.voiceBoost;
+    // ── VOICE ENGINE ──
+    voiceNode = await AmpHost.start(ctx, engineParams());
 
-    // ── 12. LIMITER ──
-    limiter = ctx.createDynamicsCompressor();
-    limiter.threshold.value = -1.5;
-    limiter.knee.value      = 0;
-    limiter.ratio.value     = 20;
-    limiter.attack.value    = 0.001;
-    limiter.release.value   = 0.05;
-
-    // ── 13. MUTE GATE ──
+    // ── MUTE GATE (classifier-driven) + OUTPUT ANALYSER ──
     muteGain = ctx.createGain();
     muteGain.gain.value = 1.0;
-
-    // ── 14. OUTPUT ANALYSER ──
     outAn = ctx.createAnalyser();
     outAn.fftSize = 256;
     outAn.smoothingTimeConstant = 0.8;
+    recDest = ctx.createMediaStreamDestination ? ctx.createMediaStreamDestination() : null;
 
-    // ── NOISE SUPPRESSION NODE ──
-    const NS_BANDS = 32, NS_BUF = 512, NS_CAL_FRAMES = 50;
-    noiseNode = ctx.createScriptProcessor(NS_BUF, 1, 1);
-    let nsProfile=new Float32Array(NS_BANDS), nsCalFrames=[];
-    let nsGainSmooth=new Float32Array(NS_BANDS).fill(1.0), nsOutSmooth=1.0;
-    let nsFlatHist=[], nsCrestHist=[], nsSilHist=[], nsFanSc=0;
-    noiseNode.onaudioprocess = function(e){
-      const inp=e.inputBuffer.getChannelData(0), out=e.outputBuffer.getChannelData(0);
-      const chunk=Math.floor(NS_BUF/NS_BANDS), bandE=new Float32Array(NS_BANDS);
-      let total=0, peak=0;
-      for(let b=0;b<NS_BANDS;b++){
-        let s=0, st=b*chunk;
-        for(let i=st;i<st+chunk&&i<NS_BUF;i++){s+=inp[i]*inp[i];const a=Math.abs(inp[i]);if(a>peak)peak=a;}
-        bandE[b]=Math.sqrt(s/chunk); total+=bandE[b];
-      }
-      const rms=Math.sqrt(inp.reduce((a,v)=>a+v*v,0)/NS_BUF);
-      const mean=total/NS_BANDS; let gs=0,vb=0;
-      for(let b=0;b<NS_BANDS;b++) if(bandE[b]>1e-8){gs+=Math.log(bandE[b]);vb++;}
-      const sfm=vb>0?Math.exp(gs/vb)/(mean+1e-9):0;
-      const crest=rms>1e-6?peak/rms:0, hasSig=rms>0.003;
-      nsFlatHist.push(sfm); if(nsFlatHist.length>60)nsFlatHist.shift();
-      nsCrestHist.push(crest); if(nsCrestHist.length>60)nsCrestHist.shift();
-      nsSilHist.push(hasSig?1:0); if(nsSilHist.length>60)nsSilHist.shift();
-      const af=nsFlatHist.reduce((a,b)=>a+b,0)/nsFlatHist.length;
-      const ac=nsCrestHist.reduce((a,b)=>a+b,0)/nsCrestHist.length;
-      const cr=nsSilHist.reduce((a,b)=>a+b,0)/nsSilHist.length;
-      nsFanSc=nsFanSc*0.92+((Math.min(1,af*2.5)*0.5+(ac<4?1-ac/4:0)*0.3+Math.max(0,cr-0.7)/0.3*0.2))*0.08;
-      window._nsFanScore=nsFanSc;
-      if(noiseCalibrating&&hasSig){
-        nsCalFrames.push(new Float32Array(bandE));
-        if(nsCalFrames.length>=NS_CAL_FRAMES){
-          nsProfile.fill(0);
-          for(const f of nsCalFrames) for(let b=0;b<NS_BANDS;b++) nsProfile[b]+=f[b];
-          for(let b=0;b<NS_BANDS;b++) nsProfile[b]=(nsProfile[b]/nsCalFrames.length)*noiseAlpha;
-          nsCalFrames=[]; noiseCalibrating=false; noiseSuppressOn=true; updateNoiseUI('ready');
-        }
-      }
-      if(!noiseSuppressOn||!hasSig){out.set(inp);nsOutSmooth=nsOutSmooth*0.95+0.05;return;}
-      let fg=0;
-      for(let b=0;b<NS_BANDS;b++){
-        const g=bandE[b]>1e-8?Math.max(noiseFloor,1-nsProfile[b]/bandE[b]):noiseFloor;
-        nsGainSmooth[b]=nsGainSmooth[b]*0.85+Math.pow(g,1.2+nsFanSc*0.8)*0.15;
-        fg+=nsGainSmooth[b];
-      }
-      nsOutSmooth=nsOutSmooth*0.9+(fg/NS_BANDS)*0.1;
-      window._nsOutSmooth=nsOutSmooth;
-      for(let i=0;i<NS_BUF;i++) out[i]=inp[i]*nsOutSmooth;
-    };
-
-    // ══════════════════════════════════════════════════════
-    // WIRE GRAPH v6
-    // source → noise → HP → humNotch → lowShelf → midScoop →
-    //          presence → presence2 → airShelf → deEss → LP →
-    //          comp → gain → limiter → muteGain → outAn → out
-    // ══════════════════════════════════════════════════════
     source.connect(inAn);
     source.connect(timeAn);
-    source.connect(noiseNode);
-    noiseNode.connect(hp);
+    source.connect(mechAn);
+    source.connect(hp);
     hp.connect(humNotch);
     humNotch.connect(lowShelf);
     lowShelf.connect(midScoop);
@@ -1874,25 +2436,18 @@ async function toggleEngage(){
     presence2.connect(airShelf);
     airShelf.connect(deEss);
     deEss.connect(lp);
-    lp.connect(comp);
-    comp.connect(gain);
-    gain.connect(limiter);
-    limiter.connect(muteGain);
+    lp.connect(voiceNode);
+    voiceNode.connect(muteGain);
     muteGain.connect(outAn);
     outAn.connect(ctx.destination);
+    if(recDest) muteGain.connect(recDest);
 
-    // Store new nodes for applyParamsToGraph access
-    window._eq = { humNotch, lowShelf, midScoop, presence2, airShelf, deEss };
-
-    // Legacy refs (for applyUltraChain compat)
-    preGain = { gain: { value: 1 } }; // dummy — no longer in chain
-    upComp  = { gain: { value: 1 } }; // dummy
-    if(ultraMode) applyUltraChain();
-
+    applyParamsToGraph();
     raf = requestAnimationFrame(tick);
     active = true;
     setStatus('ACTIVE', true);
     updateChainDisplay();
+    setRecUI(recDest ? 'idle' : 'disabled');
 
     const _eb=document.getElementById('engageBtn');
     if(_eb){_eb.textContent='DISENGAGE';_eb.className='engage-btn on';}
@@ -1903,29 +2458,32 @@ async function toggleEngage(){
   } catch(e){
     setError(e.message||'Microphone access denied');
     setStatus('ERROR', false);
+    if(stream || ctx) stopAll(true);
   }
 }
 
-function stopAll(){
+function stopAll(keepError){
   cancelAnimationFrame(raf);
+  if(recorder && recorder.state === 'recording'){ try{ recorder.stop(); }catch(_){} }
+  AmpHost.destroy();
   try{ ctx&&ctx.close(); }catch(_){}
   stream&&stream.getTracks().forEach(t=>t.stop());
-  ctx=null; stream=null; inAn=null; outAn=null; timeAn=null;
-  gain=null; hp=null; lp=null; comp=null; presence=null; upComp=null; limiter=null; preGain=null; muteGain=null;
+  ctx=null; stream=null; inAn=null; outAn=null; timeAn=null; mechAn=null; recDest=null;
+  hp=null; lp=null; presence=null; voiceNode=null; muteGain=null; window._eq=null;
   muteHuman=false; muteMedia=false;
   resetMuteBtns();
   active=false;
   rmsHistory=[]; fluxHistory=[]; silenceBursts=[]; sibHistory=[]; silenceRuns=0; frameCount=0; prevFreqData=null; clsSmooth={human:0.5,media:0.5};
-  noiseNode=null; noiseProfile=null; noiseCalibrating=false; noiseCalibFrames=[]; noiseSuppressOn=false;
-  updateNoiseUI('idle');
+  mechDetectHistory = {fan:[], ac:[], blower:[], hvac:[]};
+  resetEngineUI();
+  setRecUI('disabled');
 
-  setStatus('STANDBY', false);
+  setStatus(keepError === true ? 'ERROR' : 'STANDBY', false);
   bars.forEach(b=>{ b.style.height='0%'; });
   document.getElementById('vuIn').style.height='0%';
   document.getElementById('vuOut').style.height='0%';
   document.getElementById('voiceLock').textContent='▸ SCANNING';
   document.getElementById('voiceLock').className='voice-lock';
-  updatePulseRing('');
   document.getElementById('srcBadge').className='silence';
   document.getElementById('srcBadge').textContent='◈ AWAITING SIGNAL';
   document.getElementById('clsVerdict').textContent='AWAITING SIGNAL';
@@ -2032,55 +2590,6 @@ function detectMechanicalNoise(freqData, sampleRate){
   setTarget('tgtAC',     sAC     > thresh);
   setTarget('tgtBlower', sBlower > thresh);
   setTarget('tgtHVAC',   sHVAC   > thresh);
-}
-
-// ═══════════════════════════════════════════════════════════════
-// NOISE SUPPRESSION ENGINE
-// Fan / AC / Blower elimination via spectral subtraction
-// ═══════════════════════════════════════════════════════════════
-function startNoiseCalibration(){
-  if(!active){ setError('Engage first, then calibrate'); return; }
-  noiseCalibrating=true;
-  noiseSuppressOn=false;
-  noiseProfile=null;
-  noiseCalibFrames=[];
-  updateNoiseUI('calibrating');
-}
-
-function toggleNoiseSuppression(){
-  if(!noiseProfile){ startNoiseCalibration(); return; }
-  noiseSuppressOn=!noiseSuppressOn;
-  updateNoiseUI(noiseSuppressOn?'active':'paused');
-}
-
-function resetNoiseProfile(){
-  noiseProfile=null;
-  noiseSuppressOn=false;
-  noiseCalibrating=false;
-  noiseCalibFrames=[];
-  updateNoiseUI('idle');
-}
-
-function setNoiseAlpha(v){
-  noiseAlpha=parseFloat(v);
-  document.getElementById('nsAlphaVal').textContent=v+'×';
-}
-
-function updateNoiseUI(state){
-  const btn=document.getElementById('nsBtn');
-  const badge=document.getElementById('nsBadge');
-  const cal=document.getElementById('nsCalBtn');
-  if(!btn||!badge) return;
-  const states={
-    idle:      {btn:'◎ SUPPRESS',  btnCls:'ns-btn',              badge:'NOISE: IDLE',   badgeCls:'ns-badge'},
-    calibrating:{btn:'◉ LEARNING…',btnCls:'ns-btn calibrating',  badge:'CALIBRATING…',  badgeCls:'ns-badge calibrating'},
-    ready:     {btn:'◉ ACTIVE',    btnCls:'ns-btn active',       badge:'NOISE: ACTIVE', badgeCls:'ns-badge active'},
-    active:    {btn:'◉ ACTIVE',    btnCls:'ns-btn active',       badge:'NOISE: ACTIVE', badgeCls:'ns-badge active'},
-    paused:    {btn:'◎ PAUSED',    btnCls:'ns-btn paused',       badge:'NOISE: PAUSED', badgeCls:'ns-badge paused'},
-  };
-  const s=states[state]||states.idle;
-  btn.textContent=s.btn; btn.className=s.btnCls;
-  badge.textContent=s.badge; badge.className=s.badgeCls;
 }
 
 // ═══════════════════════════════════════════════════════════════
@@ -2192,12 +2701,7 @@ function setSourceMode(mode){
     if(lp)       lp.frequency.value       = p.highCut;
     if(presence){ presence.gain.value     = p.presenceGain;
                   presence.frequency.value = p.presenceFreq; }
-    if(comp && !ultraMode){
-      comp.threshold.value = p.threshold;
-      comp.ratio.value     = p.ratio;
-      comp.attack.value    = p.attack;
-      comp.release.value   = p.release;
-    }
+    pushEngineParams();
     // Force badge
     const badge = document.getElementById('srcBadge');
     badge.textContent = p.badge;
@@ -2214,56 +2718,6 @@ function setSourceMode(mode){
   }
   applyMuteGain(null); // re-evaluate gate with new sourceMode
 }
-
-
-// ═══════════════════════════════════════════════════════════════
-// NOISE SUPPRESSION CONTROL FUNCTIONS
-// ═══════════════════════════════════════════════════════════════
-function nsToggle(){
-  if(!active){ setError('Engage audio first'); return; }
-  noiseSuppressOn = !noiseSuppressOn;
-  const btn = document.getElementById('nsBtnToggle');
-  const calBtn = document.getElementById('nsBtnCal');
-  if(noiseSuppressOn){
-    btn.textContent = '◈ ENABLED'; btn.className = 'noise-btn active';
-    calBtn.style.display = 'block';
-    if(!noiseProfile) nsCalibrate();
-    else updateNoiseUI('active');
-  } else {
-    btn.textContent = '◈ ENABLE'; btn.className = 'noise-btn';
-    calBtn.style.display = 'none';
-    updateNoiseUI('off');
-  }
-}
-
-function nsCalibrate(){
-  if(!active){ setError('Engage audio first'); return; }
-  noiseProfile      = null;
-  noiseCalibrating  = true;
-  noiseSuppressOn   = false;
-  updateNoiseUI('calibrating');
-}
-
-function nsAutoCalibrate(){
-  // Auto-cal: engage if needed, then calibrate immediately
-  if(!active){
-    setError('Engage audio first, then auto-cal');
-    return;
-  }
-  nsCalibrate();
-}
-
-function nsSetStrength(v){
-  noiseAlpha = parseFloat(v);
-  document.getElementById('nsStrengthVal').textContent = parseFloat(v).toFixed(1) + '×';
-  // Recompute profile with new alpha if we have one
-  if(noiseProfile){
-    // Scale existing profile
-    const base = noiseAlpha;
-    document.getElementById('nsStrengthVal').textContent = base.toFixed(1) + '×';
-  }
-}
-
 
 
 // ═══════════════════════════════════════════════════════════════
@@ -2449,24 +2903,6 @@ function drawScope(){
   scopeCtx.stroke();
 }
 
-// ── Patch tick() to also draw scope and update frame count display ──
-const _origTick = tick;
-function tickEnhanced(){
-  drawScope();
-  // Update warmup counter in classifier header
-  const el = document.getElementById('clsFrameCount');
-  if(el){
-    if(frameCount < 480){
-      const pct = Math.round((frameCount/480)*100);
-      el.textContent = `WARMUP ${pct}%`;
-      el.style.color = 'var(--amber)';
-    } else {
-      el.textContent = 'LIVE';
-      el.style.color = 'var(--green)';
-    }
-  }
-}
-
 
 </script>
 
@@ -2618,140 +3054,43 @@ vidFFmpegLoaded = true;
 // ── Offline noise gate (percentile-based, no calibration silence needed) ──
 function vidGateOffline(channelData, sr, strength, onProgress){
   // ══════════════════════════════════════════════════════════
-  // HARD VOICE-ACTIVITY GATE
-  // Output is SILENT everywhere except where human speech is detected.
-  // Detected speech is passed through (and cleaned/boosted downstream).
+  // VOICE ENGINE v7, OFFLINE — the same core as the live mic path:
+  // spectral denoise (cleans noise UNDER the words too) + HARD
+  // voice-activity gate (silence everywhere else). Loudness and EQ
+  // are handled afterwards by vidRenderDSP + normalisation.
   // ══════════════════════════════════════════════════════════
-  const N=channelData.length;
-  const frameMs=20;                          // 20ms analysis frames
-  const frameLen=Math.floor(sr*frameMs/1000);
-  const nFrames=Math.floor(N/frameLen);
-
-  // ── Pass 1: per-frame features (energy, zero-crossing rate, voice-band ratio) ──
-  const energy=new Float32Array(nFrames);
-  const zcr=new Float32Array(nFrames);
-  const vbr=new Float32Array(nFrames); // voice-band energy ratio
-
-  for(let f=0;f<nFrames;f++){
-    const start=f*frameLen,end=Math.min(N,start+frameLen);
-    let e=0,zc=0,prev=0;
-    for(let i=start;i<end;i++){
-      const s=channelData[i];
-      e+=s*s;
-      if((s>=0)!==(prev>=0)) zc++;
-      prev=s;
-    }
-    energy[f]=Math.sqrt(e/(end-start));
-    zcr[f]=zc/(end-start);
-
-    // Voice-band ratio via simple band-pass energy (300-3400Hz telephone band)
-    // Approximate with a coarse Goertzel-ish sum over the frame
-    let vb=0,tot=0;
-    const step=Math.max(1,Math.floor((end-start)/64));
-    for(let k=1;k<32;k++){
-      const hz=k/64*sr;
-      let re=0,im=0;
-      for(let i=start;i<end;i+=step){
-        const ph=2*Math.PI*k*(i-start)/(end-start);
-        re+=channelData[i]*Math.cos(ph);
-        im+=channelData[i]*Math.sin(ph);
-      }
-      const mag=Math.sqrt(re*re+im*im);
-      tot+=mag;
-      if(hz>=300&&hz<=3400) vb+=mag;
-    }
-    vbr[f]=tot>0?vb/tot:0;
-    if(f%200===0&&onProgress)onProgress(f/nFrames*0.4);
+  const { VoiceEngine } = AMP_DSP_CORE();
+  const eng = new VoiceEngine(sr, {
+    strength: Math.max(0.05, Math.min(1, strength)),
+    gateMode: 2, holdMs: 200, gateThresholdDb: -70,
+    agc: false, compRatio: 1, limiterCeilingDb: 0,
+  });
+  const N = channelData.length, L = eng.latency, total = N + L;
+  const out = new Float32Array(N);
+  const BLK = 8192, inBlk = new Float32Array(BLK), outBlk = new Float32Array(BLK);
+  for(let i = 0; i < total; i += BLK){
+    const len = Math.min(BLK, total - i);
+    const a = inBlk.subarray(0, len), o = outBlk.subarray(0, len);
+    a.fill(0);
+    if(i < N) a.set(channelData.subarray(i, Math.min(N, i + len)));
+    eng.process(a, o);
+    for(let j = 0; j < len; j++){ const t = i + j - L; if(t >= 0 && t < N) out[t] = o[j]; }   // undo engine delay
+    if(onProgress && (i / BLK) % 32 === 0) onProgress(i / total);
   }
-
-  // ── Noise floor estimate: 15th percentile of frame energy ──
-  const sortedE=[...energy].sort((a,b)=>a-b);
-  const noiseFloor=sortedE[Math.floor(sortedE.length*0.15)]||0.001;
-  const peakE=sortedE[Math.floor(sortedE.length*0.97)]||0.1;
-
-  // Strength controls detection sensitivity:
-  // higher strength = MORE aggressive gating (only strong clear voice passes)
-  // lower strength = permissive (catches faint speech too)
-  const s=Math.max(0.05,Math.min(1,strength));
-  // Energy threshold sits above the noise floor; scaled by strength
-  const enThresh=noiseFloor*(2.5+s*4.0);
-  // Voice-band ratio: speech concentrates energy in 300-3400Hz
-  const vbrThresh=0.35+s*0.25;
-  // ZCR: voiced speech has moderate ZCR; pure hiss/noise has very high ZCR
-  const zcrMax=0.35; // frames with ZCR above this are likely fricative noise, not voiced
-
-  // ── Pass 2: voice decision per frame with hysteresis ──
-  const voiceFlag=new Uint8Array(nFrames);
-  for(let f=0;f<nFrames;f++){
-    const isLoudEnough=energy[f]>enThresh;
-    const isVoiceSpectrum=vbr[f]>vbrThresh;
-    // A frame is "voice" if it has enough energy AND voice-band concentration
-    voiceFlag[f]=(isLoudEnough&&isVoiceSpectrum)?1:0;
+  // Stats: 20 ms frames that carry voice after gating
+  const fl = Math.max(1, Math.floor(sr * 0.02)), nFrames = Math.floor(N / fl);
+  let voiceFrames = 0;
+  for(let f = 0; f < nFrames; f++){
+    let pk = 0;
+    for(let i = f * fl, e = i + fl; i < e; i++){ const v = out[i] < 0 ? -out[i] : out[i]; if(v > pk) pk = v; }
+    if(pk > 1e-4) voiceFrames++;
   }
-
-  // ── Smooth: require a run of voice frames (kills isolated blips) ──
-  // AND extend detected regions slightly (attack/release) so words aren't clipped
-  const MIN_RUN=4;        // need 4 consecutive voice frames (~80ms) to open gate
-  const HANG_FRAMES=8;    // keep gate open 160ms after voice stops (natural tails)
-  const smoothed=new Uint8Array(nFrames);
-
-  // Forward pass: confirm runs
-  let run=0;
-  for(let f=0;f<nFrames;f++){
-    if(voiceFlag[f]) run++; else run=0;
-    if(run>=MIN_RUN){
-      // Backfill the run
-      for(let k=f-run+1;k<=f;k++) smoothed[k]=1;
-    }
-  }
-  // Hangover: extend gate open after voice ends
-  let hang=0;
-  for(let f=0;f<nFrames;f++){
-    if(smoothed[f]) hang=HANG_FRAMES;
-    else if(hang>0){ smoothed[f]=1; hang--; }
-  }
-  // Pre-roll: open gate slightly BEFORE voice starts (catch word onsets)
-  for(let f=nFrames-1;f>0;f--){
-    if(smoothed[f]&&!smoothed[f-1]){
-      for(let k=Math.max(0,f-3);k<f;k++) smoothed[k]=1;
-    }
-  }
-
-  // ── Pass 3: apply hard gate with smooth ramps (no clicks) ──
-  const out=new Float32Array(N);
-  const RAMP=Math.floor(frameLen*0.5); // half-frame fade in/out
-  let voiceFrameCount=0;
-  for(let f=0;f<nFrames;f++){
-    const start=f*frameLen,end=Math.min(N,start+frameLen);
-    const isVoice=smoothed[f];
-    if(isVoice) voiceFrameCount++;
-    const prevVoice=f>0?smoothed[f-1]:0;
-    const nextVoice=f<nFrames-1?smoothed[f+1]:0;
-
-    for(let i=start;i<end;i++){
-      let g=isVoice?1:0;
-      // Fade in at gate opening
-      if(isVoice&&!prevVoice){
-        const pos=(i-start);
-        if(pos<RAMP) g=pos/RAMP;
-      }
-      // Fade out at gate closing
-      if(isVoice&&!nextVoice){
-        const pos=(i-start);
-        if(pos>frameLen-RAMP) g=(end-i)/RAMP;
-      }
-      out[i]=channelData[i]*g;
-    }
-    if(f%200===0&&onProgress)onProgress(0.4+f/nFrames*0.6);
-  }
-
-  // Stash detection stats for logging (global)
-  window._vadStats={
-    voiceFrames:voiceFrameCount,
-    totalFrames:nFrames,
-    voicePct:Math.round(voiceFrameCount/nFrames*100),
-    noiseFloor:noiseFloor.toFixed(4)
+  window._vadStats = {
+    voiceFrames, totalFrames: nFrames,
+    voicePct: nFrames ? Math.round(voiceFrames / nFrames * 100) : 0,
+    noiseFloor: eng.m.noiseDb.toFixed(1) + ' dBFS',
   };
+  if(onProgress) onProgress(1);
   return out;
 }
 

@@ -1,11 +1,14 @@
 {
   "name": "amplify",
-  "version": "6.0.0",
-  "description": "AMPLIFY — Sentinel Audio Engine. Voice isolation, spectral noise gate, pitch detection, recorder.",
+  "version": "7.0.0",
+  "description": "AMPLIFY \u2014 Sentinel Audio Engine v7. Spectral voice isolation (log-MMSE + SPP noise tracking), VAD gate, voice lift AGC, limiter, recorder.",
   "homepage": "https://amplify-git-main-cloudygetty-ais-projects.vercel.app",
   "repository": {
     "type": "git",
     "url": "https://github.com/cloudygetty-ai/amplify"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "scripts": {
+    "test": "node tests/engine.test.mjs"
+  }
 }
