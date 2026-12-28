@@ -4,13 +4,7 @@
   "buildCommand": "",
   "outputDirectory": ".",
   "routes": [
-    {
-      "src": "/specter.html",
-      "dest": "/specter.html"
-    },
-    {
-      "src": "/(.*)",
-      "dest": "/index.html"
-    }
+    { "handle": "filesystem" },
+    { "src": "/(.*)", "dest": "/index.html" }
   ]
 }
