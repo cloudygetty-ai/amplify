@@ -1,4 +1,4 @@
-# AMPLIFY — Sentinel Audio Engine v7
+# Amplify
 
 > Real-time low-voice isolation in the browser. Pulls quiet speech out of fans, A/C and room noise, lifts it to a clear level, and keeps everything else down.
 
@@ -15,6 +15,10 @@
 - **Recorder** — records exactly what you hear (WebM/Opus, or M4A on Safari) with playback and download.
 - **Video mode** uses the same engine offline: denoise + hard gate, then the clarity chain.
 - **Self-test** — open `/?selftest` to render a synthetic noisy voice through the real worklet and print the numbers.
+
+## Screen
+
+One main screen: tap the owl to start or stop, say what you're listening to, record, caption, or fix a video. Everything technical sits under **Tweak the sound** and **Nerd stats**. Copy is plain and casual; keep it that way.
 
 ## Signal chain
 

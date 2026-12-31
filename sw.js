@@ -1,7 +1,7 @@
 // AMPLIFY Service Worker — offline shell
 // Pages: network first (new deploys show up at once), cache as offline fallback.
 // Static assets: cache first.
-const CACHE = 'amplify-v7';
+const CACHE = 'amplify-v8';
 const ASSETS = [
   '/',
   '/index.html',
@@ -10,7 +10,8 @@ const ASSETS = [
   '/icon-512.png',
   '/icon.svg',
   '/manifest.json',
-  'https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Outfit:wght@300;400;500;600;700&family=Orbitron:wght@400;700;900&display=swap'
+  '/fonts/grandstander.woff2',
+  '/fonts/nunito.woff2'
 ];
 
 self.addEventListener('install', e => {
