@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Amplify: hear low voices</title>
+<meta name="description" content="Lifts quiet voices out of room noise, live in your browser. Record, caption, or clean up a file.">
+<meta name="theme-color" content="#0d0a14">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Amplify">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="preload" href="fonts/cinzel.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div id="app">
+  <header class="top">
+    <h1>Amplify</h1>
+    <div class="top-actions">
+      <button type="button" id="compactBtn" aria-pressed="false">Compact</button>
+      <button type="button" id="hideBtn">Hide</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" aria-label="Listening">
+      <div class="orb">
+        <canvas id="orb" aria-hidden="true"></canvas>
+        <button type="button" id="engage" aria-pressed="false">Engage</button>
+      </div>
+      <p id="status" role="status">Lifts quiet voices out of room noise.</p>
+      <div id="notice" class="notice" role="alert" hidden><p></p><button type="button">Dismiss</button></div>
+
+      <dl class="stats">
+        <div><dt>Lift</dt><dd id="sLift">–</dd></div>
+        <div><dt>Over noise</dt><dd id="sSnr">–</dd></div>
+        <div><dt>Pitch</dt><dd id="sPitch">–</dd></div>
+        <div><dt>Note</dt><dd id="sNote">–</dd></div>
+        <div><dt>Delay</dt><dd id="sDelay">–</dd></div>
+      </dl>
+      <canvas id="scope" class="scope" aria-hidden="true"></canvas>
+    </section>
+
+    <div class="panels">
+      <section class="frame" aria-labelledby="hPreset">
+        <h2 id="hPreset">Preset</h2>
+        <div id="presets" class="chips" role="group" aria-labelledby="hPreset"></div>
+      </section>
+
+      <section class="frame" aria-labelledby="hSource">
+        <div class="head"><h2 id="hSource">Source</h2><span id="verdict">Not listening</span></div>
+        <div id="source" class="segments" role="group" aria-labelledby="hSource">
+          <button type="button" data-v="voice">Voice</button>
+          <button type="button" data-v="auto">Auto</button>
+          <button type="button" data-v="media">TV or music</button>
+        </div>
+        <p id="sourceHint" class="hint"></p>
+        <div class="traits" id="traits"></div>
+        <div class="row">
+          <button type="button" id="muteVoice" aria-pressed="false">Mute voices</button>
+          <button type="button" id="muteMedia" aria-pressed="false">Mute TV or music</button>
+        </div>
+      </section>
+
+      <section class="frame wide-tools" aria-labelledby="hTune">
+        <div class="head"><h2 id="hTune">Tuning</h2><button type="button" id="relearn" disabled>Relearn room</button></div>
+        <div id="sliders" class="sliders"></div>
+        <label class="field">Microphone<select id="device"><option value="">Default</option></select></label>
+      </section>
+
+      <section class="frame wide-tools" aria-labelledby="hChain">
+        <h2 id="hChain">Signal path</h2>
+        <p class="hint">Tap a stage to bypass it. The output limiter always stays on.</p>
+        <div id="stages" class="chain" role="group" aria-labelledby="hChain"></div>
+        <div id="eq" class="eq" role="group" aria-label="Equalizer"></div>
+      </section>
+
+      <section class="frame scroll" aria-labelledby="hTakes">
+        <h2 id="hTakes">Recordings</h2>
+        <p id="takesEmpty">Record what you hear, or choose an audio file and Amplify will clean it with the settings above. Everything stays on this device.</p>
+        <ul id="takes"></ul>
+        <label class="file" id="fileLabel"><input type="file" id="file" accept="audio/*,video/mp4,.m4a,.mp3,.wav"><span>Clean up a file</span></label>
+      </section>
+
+      <section class="frame scroll" id="ccPanel" aria-labelledby="hCc" hidden>
+        <div class="head"><h2 id="hCc">Captions</h2><span id="ccState">Off</span></div>
+        <div id="ccBox" tabindex="0" role="log" aria-label="Caption lines"><ol id="ccLines"></ol><p id="ccLive"></p></div>
+        <div class="row">
+          <select id="ccLang" aria-label="Caption language">
+            <option value="en-US">English</option><option value="es-ES">Español</option><option value="fr-FR">Français</option>
+            <option value="de-DE">Deutsch</option><option value="pt-BR">Português</option><option value="zh-CN">中文</option>
+            <option value="ja-JP">日本語</option><option value="ar-SA">العربية</option>
+          </select>
+          <button type="button" id="ccCopy">Copy</button>
+          <button type="button" id="ccSave">Save</button>
+          <button type="button" id="ccClear">Clear</button>
+        </div>
+        <p class="hint">Captions use your browser’s speech service, which may send mic audio to Apple or Google.</p>
+      </section>
+    </div>
+  </main>
+
+  <nav class="dock" aria-label="Controls">
+    <button type="button" id="ultra" aria-pressed="false">Ultra</button>
+    <button type="button" id="listen" aria-pressed="true">Sound on</button>
+    <button type="button" id="record" aria-pressed="false" disabled>Record</button>
+    <button type="button" id="captions" aria-pressed="false">Captions</button>
+  </nav>
+</div>
+
+<div id="veil" hidden><button type="button" id="unhide" aria-label="Show Amplify"></button></div>
+<noscript>Amplify needs JavaScript to process audio.</noscript>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
