@@ -4,40 +4,7 @@
   "buildCommand": "",
   "outputDirectory": ".",
   "routes": [
-    {
-      "src": "/specter.html",
-      "dest": "/specter.html"
-    },
-    {
-      "src": "/v7",
-      "status": 308,
-      "headers": {
-        "Location": "/v7/"
-      }
-    },
-    {
-      "src": "/v7/",
-      "dest": "/v7/index.html",
-      "headers": {
-        "Content-Security-Policy": "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'",
-        "Permissions-Policy": "microphone=(self), screen-wake-lock=(self), camera=(), geolocation=()",
-        "X-Content-Type-Options": "nosniff",
-        "Referrer-Policy": "no-referrer"
-      }
-    },
-    {
-      "src": "/v7/(.+)",
-      "dest": "/v7/$1",
-      "headers": {
-        "Content-Security-Policy": "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'",
-        "Permissions-Policy": "microphone=(self), screen-wake-lock=(self), camera=(), geolocation=()",
-        "X-Content-Type-Options": "nosniff",
-        "Referrer-Policy": "no-referrer"
-      }
-    },
-    {
-      "src": "/(.*)",
-      "dest": "/index.html"
-    }
+    { "handle": "filesystem" },
+    { "src": "/(.*)", "dest": "/index.html" }
   ]
 }
