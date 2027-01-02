@@ -1,12 +1,12 @@
 {
-  "name": "AMPLIFY \u2014 Voice Isolation",
-  "short_name": "AMPLIFY",
-  "description": "Human voice isolation engine with fan/AC noise suppression, live CC, and ULTRA mode",
+  "name": "Amplify",
+  "short_name": "Amplify",
+  "description": "Turns up quiet voices and turns down the room.",
   "start_url": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#07050f",
-  "theme_color": "#a855f7",
+  "background_color": "#12312c",
+  "theme_color": "#1f4d45",
   "categories": [
     "utilities",
     "productivity"
